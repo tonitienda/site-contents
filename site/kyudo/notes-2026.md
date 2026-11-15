@@ -1,4 +1,4 @@
-# Notes
+# Kyudo notes 2026
 
 ## 2026-06-27
 

@@ -12,16 +12,18 @@
   {{ $image := index $page.Metadata "image-url" }}
   {{ $hero := index $page.Metadata "hero-image-url" }}
   <li class="entry{{ if $isLead }} entry-lead{{ end }}" data-hero="{{ $hero }}" data-image="{{ $image }}">
-    <a class="entry-photo" href="{{ $href }}" tabindex="-1" aria-hidden="true">
+    <a class="entry-photo{{ if not (or $image $hero) }} entry-photo-text{{ end }}" href="{{ $href }}" tabindex="-1" aria-hidden="true">
+      {{ if $image }}
+      <img src="{{ $image }}" alt="" {{ if not $isLead }}loading="lazy"{{ end }} />
+      {{ else if $hero }}
       <img
-        {{ if $image }}
-        src="{{ $image }}"
-        {{ else }}
         src="https://res.cloudinary.com/ddkok43g3/image/upload/{{ if $isLead }}w_1600,ar_5:2{{ else }}w_480,ar_4:3{{ end }},c_fill,g_auto,q_auto,f_auto/{{ $hero }}"
-        {{ end }}
         alt=""
         {{ if not $isLead }}loading="lazy"{{ end }}
       />
+      {{ else }}
+      <span>{{ $page.Title }}</span>
+      {{ end }}
     </a>
     <div class="entry-body">
       <p class="entry-date">

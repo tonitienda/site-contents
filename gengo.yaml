@@ -125,6 +125,23 @@ sections:
           external-url: "https://www.youtube.com/@SynestheticCodeCraft"
           image-url: "https://i.ytimg.com/vi/Cw6p-oiM4Tw/maxresdefault.jpg"
 
+      # No image: the index shows the title as a typographic tile instead.
+      - title: Agent Smith
+        description: "A provider-agnostic coding agent in Go that makes context observable, editable, and portable"
+        markdown-path: site/projects/agent-smith.md
+        published-at: 2026-06-12
+        tags: ["golang", "ai", "agents", "oss"]
+        metadata:
+          external-url: "https://github.com/tonitienda/agent-smith"
+
+      - title: Kiro
+        description: "An experimental Go-backed language for code that LLMs generate, review, and maintain"
+        markdown-path: site/projects/kiro.md
+        published-at: 2026-03-16
+        tags: ["golang", "ai", "language", "oss"]
+        metadata:
+          external-url: "https://github.com/tonitienda/kiro-lang"
+
       - title: Gengo
         description: "Gengo, the static site generator that builds this site, and why I started it"
         markdown-path: site/projects/gengo.md

@@ -32,10 +32,10 @@ sections:
     pages:
       - title: Kyudo notes
         published-at: 2026-03-09
-        description: "A log for my notes during 2026 taken after Kyudo practises, seminars, or readings."
+        description: "My 2026 log of notes taken after kyudo practices, seminars and readings."
         markdown-path: site/kyudo/notes-2026.md
         tags: ["kyudo", "training"]
         metadata:
-          hero-image-url: "running-phase-0.jpg"
-          hero-image-author: "Derek Owens"
-          hero-image-author-url: "https://unsplash.com/@derekowensheart"
+          image-url: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Kyudo_or_the_way_of_archery.jpg/1920px-Kyudo_or_the_way_of_archery.jpg"
+          hero-image-author: "Sgt. Ethan E. Rocke (public domain)"
+          hero-image-author-url: "https://commons.wikimedia.org/wiki/File:Kyudo_or_the_way_of_archery.jpg"
