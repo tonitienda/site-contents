@@ -24,6 +24,6 @@ Gengo is my attempt to bridge that gap: to start small, keep it practical, and f
 
 ## Why Share This Now?
 
-I want to document the journey — not just the code. So this post marks the beginning. I’ll share lessons learned, mistakes made, and maybe even some small victories. If you’re curious about open source, CLI tools, Go, or just want to follow along, check out the [Gengo repository](#).
+I want to document the journey — not just the code. So this post marks the beginning. I’ll share lessons learned, mistakes made, and maybe even some small victories. If you’re curious about open source, CLI tools, Go, or just want to follow along, check out the [Gengo repository](https://github.com/saasuke-labs/gengo).
 
-More detailed documentation and usage guides are [here](#), and of course, issues and pull requests are always welcome.
+Installation and usage are documented in the [README](https://github.com/saasuke-labs/gengo#readme). Feedback and issues are always welcome; code contributions will open once the project stabilizes.

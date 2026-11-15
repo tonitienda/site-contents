@@ -2,7 +2,7 @@ name: deploy tonitienda
 on:
   workflow_dispatch:
   push:
-    branch:
+    branches:
       - main
 
 jobs:
@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
         # Use the latest version of gengo
@@ -25,17 +25,13 @@ jobs:
       - name: Setup tools
         run: |
           # Install gengo
-          curl -fsSL https://raw.githubusercontent.com/saasuke-labs/gengo/main/install/install.sh | VERSION=0.0.13 bash
+          curl -fsSL https://raw.githubusercontent.com/saasuke-labs/gengo/main/install/install.sh | VERSION=0.0.15 bash
           gengo version
 
       - name: Generate site
         run: |
           gengo generate --manifest gengo.yaml --manifest gengo.tonitienda.yaml --output dist --plain
 
-        # There is no proper home page, so for now we just copy the "blog" index as the home page
-      - name: Temp - Use blog index as home page
-        run: |
-          cp dist/blog/index.html dist/index.html
       - name: Push to tonitienda repository
         uses: cpina/github-action-push-to-another-repository@main
         env:

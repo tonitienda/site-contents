@@ -61,7 +61,7 @@ I’m intentionally keeping this short, skimmable, and boring-in-a-good-way. Dee
   - Slowing down does not bring HR down. I need to walk for that.
 - Pace at ≤125 bpm: ~**9:30 min/km**
 
-#### Structure
+##### Structure
 
 Pace, route, duration, etc. changing day by day and slowly stabilizing.
 
@@ -79,7 +79,7 @@ Started to run [distance-bound](starting-distance-vs-time-bound-sessions.html): 
   - Mostly glycogen + water + blood flow
   - Still: noticeable and motivating
 
-##### Structure:
+##### Structure
 
 Started to do the sessions [time bound](starting-distance-vs-time-bound-sessions.html). Same time getting more distance over time.
 
@@ -90,7 +90,7 @@ Started to do the sessions [time bound](starting-distance-vs-time-bound-sessions
 
 - Good and tired days are noticeable
   - Good days I feel very relaxed and calm
-  - I allow bad days to be slow. Even these days HR is smooth and less spike
+  - I allow bad days to be slow. Even these days HR is smooth and less spiky
 
 ##### Structure
 
@@ -162,9 +162,9 @@ Mid week 8 I added more walking at the start:
 
 Add some load to the current sessions.
 
-- First Increase total time to **~38 min**, keep jogging at ~7 min
+- First: increase total time to **~38 min**, keep jogging at ~7 min
 
-- Later Increase jogging to **~10 min**, keep total time at ~38 min
+- Later: increase jogging to **~10 min**, keep total time at ~38 min
 
 - Iterate
 
@@ -184,7 +184,7 @@ Therefore I will start having different types of sessions:
 
 - **Easy**: similar to the ones at the end of Phase 0.5. 3 times per week.
 - **Medium**: some more distance at the same effort (or slightly more effort). Once per week.
-- **Long**: noticeable longer session af lower effort than easy. Once per week
+- **Long**: noticeably longer session at lower effort than easy. Once per week.
 
 #### When Phase 1 starts
 
@@ -205,8 +205,8 @@ Notes on the chart:
 - At some point around Week 6 or 7 I fixed the structure to 33mins in total, 7 of them jogging.
 - Mid Week 8 I extended the walking time at the beginning and started doing 38 mins in total, still 7 of them jogging.
 - At Week 10 I started allowing some extra jogging blocks when I felt good. No purpose, just enjoying.
-- Around Week 12 I started controlling my breath to cap my effort doing 4-step inhale 7-step exhale (in sloped I would change to 6-step exhale)
-- During Week 13 and beginning of 14 I overdid a bit. Coming back to a calm pace half way through week 14.
+- Around Week 12 I started controlling my breath to cap my effort doing 4-step inhale 7-step exhale (on slopes I would change to 6-step exhale).
+- During Week 13 and beginning of 14 I overdid it a bit. Coming back to a calm pace half way through week 14.
 - Week ?? : increasing the total time to 45 minutes.
 - Week 20: increasing jog blocks to 9 minutes each. The structure is now 12-9-2-9-13
 - Week 22: increasing jog blocks to 10 minutes each. The structure is now 11-10-2-10-12

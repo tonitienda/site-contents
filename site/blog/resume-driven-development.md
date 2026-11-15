@@ -9,7 +9,7 @@ A few years ago, I also fell into the trap of microservices and technology proli
 This experience made me pause and take time for introspection. Was I genuinely choosing the right tools for the project or was I unconsciously choosing shiny tools that would make my resume more interesting? 
 Despite my best intentions, I couldn't completely disregard the personal desire for learning about them.
 
-This realization led me to adopt a more judicious and methodical approach to integrating new technologies into our projects
+This realization led me to adopt a more judicious and methodical approach to integrating new technologies into our projects.
 
 ## Adding a new tech to the stack
 
@@ -19,9 +19,9 @@ The real test often comes after deployment, challenging us to reassess the need 
 
 Thus, I urge you to think twice before expanding your tech stack.
 
-## Chosing technology
+## Choosing technology
 
-During the introspection period I stumbled into thought-provoking piece titled [Chose boring technology](https://mcfunley.com/choose-boring-technology), which eloquently argued against the rush to adopt new technologies and embrace the boring ones, understanding `boring` as the ones we know and understand well and, therefore, don't give any surprises.
+During the introspection period I stumbled upon a thought-provoking piece titled [Choose boring technology](https://mcfunley.com/choose-boring-technology), which eloquently argued against the rush to adopt new technologies and embrace the boring ones, understanding `boring` as the ones we know and understand well and, therefore, don't give any surprises.
 
 If your project already has an established tech stack, here are some considerations before introducing new technology:
 
@@ -32,7 +32,7 @@ Design the solution with the current stack, without adding any new technology. I
 Some challenges for the design:
 
 - Would it be compliant with the non-functional requirements or SLAs?
-- How complex or maintailable is the implementation?
+- How complex or maintainable is the implementation?
 
 ### Future project features
 
@@ -71,7 +71,7 @@ You create a design with the current stack. After some research, you learn that 
 
 After scanning through the product backlog, nothing calls your attention that could break your design.
 
-####  Team expertise
+#### Team expertise
 
 The team has a lot of experience with Postgres and a couple of team members are certified in MongoDB.
 
@@ -79,42 +79,42 @@ The team has a lot of experience with Postgres and a couple of team members are 
 
 Keeping the tech stack and using Postgres' JSONB column type seems the sensible approach.
 
-### Feature 2: Real-time\* notifications
+### Feature 2: Real-time notifications
 
-The team is to work on a new feature that requires real-time* notifications. Some actions need to be notified to the affected users.
+The team is to work on a new feature that requires real-time notifications. Some actions need to be notified to the affected users.
 
-When investigating about events, real-time notifications, you find out about message brokers like NATS Server, RabbitMQ, or Kafka. You consider adding them to the tech stack. But—of course—you think twice and follow your process to make the right decision.
+When investigating events and real-time notifications, you find out about message brokers like NATS Server, RabbitMQ, or Kafka. You consider adding them to the tech stack. But—of course—you think twice and follow your process to make the right decision.
 
 #### Can the existing tech stack address the problem?
 
-After some research, you find out that PostgreSQL has LISTEN/NOTIFY that supports the Pub/Sub pattern and could be used to subscribe to changes and produce the right notifications. You also read about the outpost pattern that could be used for the feature at hand.
+After some research, you find out that PostgreSQL has LISTEN/NOTIFY that supports the Pub/Sub pattern and could be used to subscribe to changes and produce the right notifications. You also read about the outbox pattern that could be used for the feature at hand.
 
-You create two designs, one using LISTEN/NOTIFY and the other using the outpost pattern.
+You create two designs, one using LISTEN/NOTIFY and the other using the outbox pattern.
 
 ##### LISTEN/NOTIFY
 
 This approach could work and your design seems correct.
 One of the drawbacks is the performance of the database. The more subscribers, the more load on the database. That might impact your queries and the performance of the website.
 
-##### Outpost pattern
+##### Outbox pattern
 
-Agains, this approach could work and seems elegant and simple.
+Again, this approach could work and seems elegant and simple.
 One of the drawbacks is that you would need to add a new table for each subscription type (push notifications, emails, etc).
 For the feature at hand you only need one subscription but that limitation is something to consider.
 
-#### What other features are down the line?
+#### Future project features
 
 Scanning through the backlog you find multiple stories related to notifications, real-time updates, etc.
 Your choice will need to consider that shift towards real-time event-driven features.
 
-#### How much expertise about that tool do we have in the team?
+#### Team expertise
 
 The team has a lot of experience with Postgres but not using LISTEN/NOTIFY.
-Some of the team members know well RabbitMQ and/or Kafka.
+Some of the team members know RabbitMQ and/or Kafka well.
 
 #### Decision
 
-You decide that using Postgres alone is not suitable for these features and the ones to come. Adding a message broker is needed and will enable more features in the future. Based on what you learn from researching PostgreSQL, you decide that a combination of the outpost pattern and a message broker is the way to go.
+You decide that using Postgres alone is not suitable for these features and the ones to come. Adding a message broker is needed and will enable more features in the future. Based on what you learn from researching PostgreSQL, you decide that a combination of the outbox pattern and a message broker is the way to go.
 
 After some more research, your team decides to go with RabbitMQ. 
 

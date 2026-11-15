@@ -5,15 +5,15 @@
 Defining a schema for a given entity we tend to define what attributes this entity has, what types or invariants
 each of those attributes have and what attributes are required or optional.
 
-In this post I am exposing that the shape of the data (attributes and their types) need to be discussed separately
+In this post I am exposing that the shape of the data (attributes and their types) needs to be discussed separately
 from their optionality. The optionality does not belong to the entity but to the operation being executed.
-If we discuss and define both concepts together as part of the Entity we are complecting two concepts that should we separate
+If we discuss and define both concepts together as part of the Entity we are complecting two concepts. If we separate
 them, the simplicity, clarity and reusability of our system will be greatly improved.
 
 ## Introduction
 
-Apart from my own experience some of the concepts described in this post are also described by well-known
-engineers like Rich Hickey in [Maybe Not](https://www.youtube.com/watch?v=YR5WdGrpoug) available in my [recommended resources](/recommended-resources)
+Apart from my own experience, some of the concepts described in this post are also described by well-known
+engineers like Rich Hickey in [Maybe Not](https://www.youtube.com/watch?v=YR5WdGrpoug).
 
 I will use a Blog Post as the example for the model but the concepts in this post can be applied to any entity and discussion we can think of.
 
@@ -25,7 +25,7 @@ We need to define the data model of a Post that will be used in a blog (any blog
 After some meetings we agree that we need the following fields:
 
 ```text
-- ID: uuid that will identiy the post uniquely
+- ID: uuid that will identify the post uniquely
 - Title: short text to be shown in links and use as slug
 - Body: text where the post will be written to
 - Tags: list of keywords to find similar posts
@@ -36,14 +36,14 @@ After some meetings we agree that we need the following fields:
 
 Once we agree on the shape of the Post entity, we start a new discussion:
 
-<Quote>What fields are required and what are optional?</Quote>
+> What fields are required and what are optional?
 
 It seems like all are required since we would need to show all of them in the blog. So we move on
 and decide that we will make all columns NOT NULL in the DB.
 
 After some time discussing, a junior developer asks:
 
-<Quote>What about drafts?</Quote>
+> What about drafts?
 
 Another discussion starts about "What is a draft?". Should a draft have the same shape as the Post but with "nullable"
 fields? what are the required fields in this case?
@@ -54,7 +54,7 @@ posts where all columns are required.
 ### Consequences
 
 There are two entities that somehow are too closely related.
-This lead to some problems:
+This leads to some problems:
 
 - ⛔ Entity proliferation. We have all been in projects with too many entities that seem to describe almost the same thing.
 - ⛔ Change management: New fields in Posts will require new fields in Drafts almost always.
@@ -65,22 +65,23 @@ This lead to some problems:
 ## Rolling back
 
 Defining the shape of the entity is something we cannot avoid (or if we can we should not). Having
-a clear description of what an Entity is, and what parts form it is desirable specially if the names
+a clear description of what an Entity is, and what parts form it is desirable, especially if the names
 and types of the fields are defined by the Domain experts.
 
-The problem started when we discussed about the optionality of the fields. When we started discussion:
+The problem started when we discussed about the optionality of the fields. When we started discussing:
 
-What fields are required and what are optional?
+> What fields are required and what are optional?
 
 The answer to this question should have been another question:
 
-<Quote>When?</Quote>
-(as engineers we should ask `when` more often than we do)
+> When?
+
+(as engineers we should ask `when` more often than we do.)
 
 ### Optionality per operation
 
 What are the operations we can do for/on Posts?
-Let's say that we can do 3 operations with Posts:
+Let's say that we can do 4 operations with Posts:
 
 - Save the post
 - Publish the post
@@ -92,16 +93,16 @@ Rules are:
 - We cannot edit a post if it is published
 - We cannot delete a post if it is published
 
-Optionality has to do with the operation we want to perform on/with a given Envity.
+Optionality has to do with the operation we want to perform on/with a given Entity.
 For example, asking:
 
-What are the required fields when publishing a post?
+> What are the required fields when publishing a post?
 
-The conclusion would be very similar to the [previous discusion](#defining-the-optionality).
+The conclusion would be very similar to the [previous discussion](#defining-the-optionality).
 
-But if we discussed about what are the required field when saving a Post then the answer will be something around: None.
+But if we discussed about what the required fields are when saving a Post then the answer will be something around: None.
 
-We can let users save the posts in whatever state they are (missing tags, missing body, etc)
+We can let users save the posts in whatever state they are (missing tags, missing body, etc.).
 
 ### Consequences
 

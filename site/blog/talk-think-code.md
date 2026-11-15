@@ -22,7 +22,7 @@ Like TDD, Pair Programming encourages taking a step back to invest more in conve
 
 ## Extra: Domain-Driven Design (DDD)
 
-Although it was not part of the the interview, DDD also came to my mind. 
+Although it was not part of the interview, DDD also came to my mind. 
 
 Domain-Driven Design takes the idea of optimizing conversations and thinking in software development to another level. It's all about crafting a shared language—specific to the project's domain—that everyone, from developers to business stakeholders, uses. This common language ensures that when we talk about the project, there's no gap between what we say and what we code. It's like building a bridge between the problem space and the solution space, making sure that the conversations not only lead to better understanding but also directly influence the implementation in a meaningful way.
 

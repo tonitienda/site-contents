@@ -3,7 +3,7 @@
 ## Why I needed it
 
 I recently started working on some personal projects to do and learn things that I had in my TODO list for a very long time.
-One the moments when I work on it is during my (long) commuting times when I go to the office or somewhere else by train.
+One of the moments when I work on them is during my (long) commuting times when I go to the office or somewhere else by train.
 In order to get my docker images I need internet connection provided by my phone and it brings a couple of problems:
 
 - I don't have a large amount of GB per month so I am exhausting my available data pretty soon.
@@ -18,63 +18,48 @@ docker rmi -f $(docker images -aq)
 
 often.
 
-I thought that if would be cool to have a mirror of the docker registry with the images I use so I can keep running this command and `pull` the images
+I thought that it would be cool to have a mirror of the docker registry with the images I use so I can keep running this command and `pull` the images
 from my computer.
 
-That's why I decided to try out and add a docker registri mirror in my machine. And it turned out much easier than I expected.
+That's why I decided to try out and add a docker registry mirror on my machine. And it turned out much easier than I expected.
 
 ## How it works
 
-<div style={{ display: "none"}}>
+```nagare
+@layout(w:800,h:220)
 
-```mermaid
-sequenceDiagram
+me:Terminal@pull
+daemon:Rectangle@dockerd
+mirror:Server@registry
+cache:Cylinder@images
+hub:Rectangle@dockerhub
 
-actor me
-participant DockerDaemon
-participant RegistryMirror
-participant DockerRegistry
+@me(x:10,y:20,w:220,h:120)
+@pull(title: "me", command: "docker pull ubuntu")
 
+@daemon(x:270,y:55,w:150,h:50)
+@dockerd(title: "docker daemon")
 
-me ->>+ DockerDaemon: docker-compose(up)
-DockerDaemon ->> RegistryMirror: start
-DockerDaemon -->>- me: ok
+@mirror(x:460,y:55,w:170,h:50)
+@registry(title: "mirror", port: 5000)
 
-rect rgb(200,230,250)
-    note right of me: Online / First pull
+@hub(x:670,y:55,w:120,h:50)
+@dockerhub(title: "Docker Hub")
 
-    me ->>+ DockerDaemon: pull(ubuntu)
-    DockerDaemon ->> RegistryMirror: pull(ubuntu)
-    RegistryMirror ->> DockerRegistry: pull(ubuntu)
-    DockerRegistry -->> RegistryMirror: ubuntu
-    RegistryMirror ->> RegistryMirror: store(ubuntu)
-    RegistryMirror -->> DockerDaemon: ubuntu
-    DockerDaemon -->> me: 
-end
+@cache(x:490,y:135,w:110,h:75)
+@images(title: "cached images", subtitle: "local disk")
 
-rect rgb(200,230,250)
-    note right of me: Offline / Second pull
-
-    me ->>+ DockerDaemon: pull(ubuntu)
-    DockerDaemon ->> RegistryMirror: pull(ubuntu)
-    RegistryMirror -->> DockerDaemon: ubuntu
-    DockerDaemon -->> me: 
-end
-
-rect rgb(200,230,250)
-    note right of me: Offline / First pull
-
-    me ->>+ DockerDaemon: pull(alpine)
-    DockerDaemon ->> RegistryMirror: pull(alpine)
-    RegistryMirror -x DockerRegistry: pull(alpine)
-    RegistryMirror --x DockerDaemon: error
-    DockerDaemon --x me: error
-end
+me.e --> daemon.w
+daemon.e --> mirror.w
+mirror.e --> hub.w
+mirror.s --> cache.n
 ```
-</div>
 
-![docker registry sequence diagram](https://tsoobame.github.io/images/posts/docker-registry-mermaid.png)
-<sub>I did not configure mermaid in my blog yet. I will replace the image with the diagram when it is ready</sub>
+The docker daemon is configured to pull through the mirror, and the mirror keeps every image it serves on local disk:
+
+- **Online, first pull**: the mirror does not have the image, so it pulls it from Docker Hub, stores it and returns it.
+- **Offline, image already pulled**: the mirror returns its stored copy and Docker Hub is never contacted.
+- **Offline, image never pulled**: the mirror cannot reach Docker Hub, so the pull fails.
 
 ## How can you use it
 

@@ -1,21 +1,22 @@
 # Graphql Schema Stitching
 
+> **Note:** this post was written in 2019 against `graphql-tools` v4 and `apollo-server-express` v2. `makeRemoteExecutableSchema` and `mergeSchemas` have since been replaced by `stitchSchemas` in newer `graphql-tools` releases, and Apollo Federation is nowadays the more common way of composing services. The concepts still apply, and the install commands below pin the versions the code was written for.
+
 I am going to write a short (?) post about how to create a simple API Gateway that exposes two services using Graphql Stitching. I am assuming some knowledge about graphql and Apollo Server.
 We will use express, nodejs and apollo for the service and a technique called schema stitching.
-If you want to learn more about Graphql you can go to the official site.
+If you want to learn more about Graphql you can go to the [official site](https://graphql.org/).
 
 ## Why do we need Api gateways and schema stitching
 
-I will write a whole post about the reasons we had to use Graphql in our services and in our Api Gateway.
-Here I am offering a short explanation:
+Here is a short explanation:
 In real world scenarios we are creating independent and autonomous (micro)services. The less data they share, the less they need to call each other and the less coupled they are, the better.
 Many times a service manages entities (or parts of entities) that hold an id about another entity but does not need to know more details. For example an inventory service might manage productID and available units, but does not need to know about the name of the product or about its price.
 Inventory service will be able to run all its operations and apply the rules it manages without requesting information to any other service.
 Users, on the other hand, will need to see this scattered data together in one screen. In order to avoid too many requests from the UI, an API Gateway can offer a single endpoint where UI can request the data needed for a specific functionality/screen in one request, and the Gateway can orchestrate the calls to other services, cache results if needed, etc.
 
-## Let&#x27;s start working
+## Let's start working
 
-Let&#x27;s create a folder as the root for our project:
+Let's create a folder as the root for our project:
 
 ```shell
 mkdir graphql-stitching
@@ -30,7 +31,7 @@ We are going to create a simple service that offers data about songs.
 mkdir songs
 cd songs
 npm init -y
-npm install express graphql apollo-server-express body-parser
+npm install express cors body-parser graphql@14 graphql-tag graphql-tools@4 apollo-server-express@2
 ```
 
 We are going to create our schema first:
@@ -39,7 +40,7 @@ We are going to create our schema first:
 touch schema.js
 ```
 
-#### schema.js
+### schema.js
 
 ```javascript
 const { makeExecutableSchema } = require("graphql-tools");
@@ -82,10 +83,9 @@ module.exports = makeExecutableSchema({
 });
 ```
 
-We are defining a list of songs.
-The type Song (id, title) and two queries for getting all songs and one song by id.
+We are defining a list of songs, the type Song (id, title) and two queries for getting all songs and one song by id.
 
-Let&#x27;s create the api:
+Let's create the api:
 
 ```shell
 touch index.js
@@ -123,13 +123,13 @@ app.listen(3000, () => {
 });
 ```
 
-We create a simple express service using apollo engine to expose both the api and the playground to tests our api.
+We create a simple express service using apollo engine to expose both the api and the playground to test our api.
 
 ```shell
 node index.js
 ```
 
-and open the <a href="http://localhost:3000">songs api</a>
+and open the [songs api](http://localhost:3000/api).
 You will see the playground, so you can run the first query:
 
 ```graphql
@@ -153,10 +153,10 @@ cd movies
 touch index.js
 touch schema.js
 npm init -y
-npm install express graphql apollo-server-express body-parser graphql-tag
+npm install express cors body-parser graphql@14 graphql-tag graphql-tools@4 apollo-server-express@2
 ```
 
-index.js will be similar to the previous one. Only the port number needs to be different
+index.js will be similar to the previous one. Only the port number needs to be different:
 
 ```javascript
 const express = require("express");
@@ -232,7 +232,7 @@ module.exports = makeExecutableSchema({
 });
 ```
 
-The difference is that movie has a reference to songs. Specifically mainSongId. Since both services are isolated and are autonomous, movie service does not know where songs service is, or what data a songs holds. Only knows that a movie has a main song and it holds its ID.
+The difference is that movie has a reference to songs. Specifically mainSongId. Since both services are isolated and are autonomous, movie service does not know where songs service is, or what data a song holds. It only knows that a movie has a main song and it holds its ID.
 
 If we run the project in the same way
 
@@ -240,9 +240,9 @@ If we run the project in the same way
 node index.js
 ```
 
-we can see the <a href="http://localhost:3001">playground</a> and run our test queries.
+we can see the [playground](http://localhost:3001/api) and run our test queries.
 
-## Let&#x27;s start the interesting part. Our Api gateway
+## Let's start the interesting part. Our Api gateway
 
 We are going to create the same files. From project root:
 
@@ -252,10 +252,10 @@ cd apigateway
 touch index.js
 touch schema.js
 npm init -y
-npm install express graphql apollo-server-express body-parser graphql-tag apollo-link-http node-fetch
+npm install express cors body-parser graphql@14 graphql-tag graphql-tools@4 apollo-server-express@2 apollo-link-http node-fetch@2
 ```
 
-The schema will created based on the schemas of the other services, so we are going to stitch and expose them in the api gateway.
+The schema will be created based on the schemas of the other services, so we are going to stitch and expose them in the api gateway.
 
 ### schema.js
 
@@ -284,10 +284,10 @@ async function createServiceSchema(url) {
 }
 
 async function createSchemas() {
-  const movieSchema = await createServiceSchema(SongsUrl);
-  const songsSchema = await createServiceSchema(MoviesUrl);
+  const moviesSchema = await createServiceSchema(MoviesUrl);
+  const songsSchema = await createServiceSchema(SongsUrl);
 
-  return mergeSchemas({ schemas: [songsSchema, movieSchema] });
+  return mergeSchemas({ schemas: [songsSchema, moviesSchema] });
 }
 
 module.exports = createSchemas();
@@ -337,7 +337,7 @@ node songs/index.js &
 node apigateway/index.js
 ```
 
-If we go to the api gateway playground we can query movies and songs in the same query:
+If we go to the [api gateway playground](http://localhost:4000/api) we can query movies and songs in the same query:
 
 ```graphql
 {
@@ -354,5 +354,4 @@ If we go to the api gateway playground we can query movies and songs in the same
 }
 ```
 
-This was an introduction to schema stitching. In part 2 I will show some more concepts and real case scenarios like extending the services&#x27; schema in the api gateway with custom resolvers, how to optimize by using dataloaders.
-If you have any questions about graphql schema stitching or about api gateway in general, please add your comment or contact me.
+This was an introduction to schema stitching. The natural next steps are extending the services' schemas in the api gateway with custom resolvers (for example, resolving a movie's `mainSong` from the songs service) and batching those calls with [dataloaders](/blog/data-loader.html).

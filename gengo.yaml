@@ -7,7 +7,7 @@ static-assets:
   - path: site/static
     destination: static
 
-external-data:
+sources:
   kotomi:
     #url: "https://kotomi.com/comments/{{ .slug }}"
     #url: "http:/localhost:3001/{{ .slug }}"
@@ -25,21 +25,7 @@ sections:
           hero-image-url: "blue-green-deployment.jpg"
           hero-image-author: "Brian Yurasits"
           hero-image-author-url: "https://unsplash.com/@brian_yuri?utm_content=creditCopyText&utm_medium=referral&utm_source=unsplash"
-        external-data:
-          comments:
-            source: kotomi
-
-      - title: Understanding data loader
-        published-at: 2020-07-19
-        description: "Create a basic dataloader to understand this great library"
-        markdown-path: site/blog/data-loader.md
-        tags: ["javascript", "dataloader"]
-        metadata:
-          #last-edited-at: 2025-02-05
-          hero-image-url: "data-loader.jpg"
-          hero-image-author: "Lars Kienle"
-          hero-image-author-url: "https://unsplash.com/@larskienle?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText"
-        external-data:
+        data:
           comments:
             source: kotomi
 
@@ -91,7 +77,21 @@ sections:
         metadata:
           hero-image-url: "shape-vs-optionality.jpg"
           hero-image-author: "Alfons Morales"
-          hero-image-authorurl: "https://unsplash.com/@alfonsmc10?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText"
+          hero-image-author-url: "https://unsplash.com/@alfonsmc10?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText"
+
+      - title: Understanding data loader
+        published-at: 2020-07-19
+        description: "Create a basic dataloader to understand this great library"
+        markdown-path: site/blog/data-loader.md
+        tags: ["javascript", "dataloader"]
+        metadata:
+          #last-edited-at: 2025-02-05
+          hero-image-url: "data-loader.jpg"
+          hero-image-author: "Lars Kienle"
+          hero-image-author-url: "https://unsplash.com/@larskienle?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText"
+        data:
+          comments:
+            source: kotomi
 
       - title: "Graphql Schema Stitching"
         description: "What Graphql schema stitching is and how it can help us"
@@ -105,8 +105,28 @@ sections:
 
   projects:
     pages:
+      # external-url: the index links straight to the channel.
+      # image-url: thumbnail of a recent video, used instead of a Cloudinary hero.
+      - title: The Agent Terrarium
+        description: "A YouTube channel where AI agents get a world, a goal, and the freedom to figure things out, starting in Minecraft"
+        markdown-path: site/projects/agent-terrarium.md
+        published-at: 2026-10-27
+        tags: ["youtube", "ai", "agents"]
+        metadata:
+          external-url: "https://www.youtube.com/@AgentTerrarium"
+          image-url: "https://i.ytimg.com/vi/3Hl9eYi4in0/maxresdefault.jpg"
+
+      - title: Synesthetic Code Craft
+        description: "A YouTube channel that unfolds hidden systems with animation: Git, containers, Linux, and how they work underneath"
+        markdown-path: site/projects/synesthetic-code-craft.md
+        published-at: 2026-07-28
+        tags: ["youtube", "animation", "systems"]
+        metadata:
+          external-url: "https://www.youtube.com/@SynestheticCodeCraft"
+          image-url: "https://i.ytimg.com/vi/Cw6p-oiM4Tw/maxresdefault.jpg"
+
       - title: Gengo
-        description: This static site generator
+        description: "Gengo, the static site generator that builds this site, and why I started it"
         markdown-path: site/projects/gengo.md
         published-at: 2025-05-13
         tags: ["golang", "oss", "cli"]

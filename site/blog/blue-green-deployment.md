@@ -1,8 +1,8 @@
-# Blue green deployment
+# Simple Blue Green deployment with Multipass
 
 ## Motivation
 
-I follow [Pieter Levels](https://x.com/levelsio?lang=en) and he uses (and inspires others to use) a simple tech stack and process. And codes directly on the production VPS. That saves him tons of money (no cloud, k8s, etc) and makes fixing bugs in production very simple.
+I follow [Pieter Levels](https://x.com/levelsio?lang=en) and he uses (and inspires others to use) a simple tech stack and process, and codes directly on the production VPS. That saves him tons of money (no cloud, k8s, etc) and makes fixing bugs in production very simple.
 
 At the time of this post [the tools he uses are](https://ramen.tools/@levelsio):
 
@@ -12,7 +12,7 @@ At the time of this post [the tools he uses are](https://ramen.tools/@levelsio):
 - Cloudflare for cdn and content caching
 
 That works well for an indie dev and with interpreted languages.
-For compiled languages, thought, things get a bit trickier:
+For compiled languages, though, things get a bit trickier:
 
 - You need to compile the app
   - You do not want to use resources of the production VPS to do so
@@ -49,25 +49,27 @@ Let's start!
 ## Block 1: Configure the VM with nginx and the simple golang server
 
 ```nagare
-@layout(w:800,h:300)
+@layout(w:800,h:250)
 
 browser:Browser@home
-vps:VM@ubuntu {
-    nginx:Server@nginx
-    app:Server@app
-}
+vps:VM@ubuntu
+nginx:Server@proxy
+app:Server@goapp
 
 browser.e --> nginx.w
 nginx.e --> app.w
 
-@browser(x:50,y:25,w:250,h:200)
-@home(url: "http://multipass/home", bg: "#e6f3ff", fg: "#666", text: "Home Page")
+@browser(x:20,y:25,w:250,h:200)
+@home(url: "http://multipass/home", text: "Home Page")
 
-@vps(x:350,y:&browser.c,w:400,h:200)
-@ubuntu(title: "ubuntu@multipass", bg: "#666", fg: "#eee", text: "Ubuntu", contentBg: "#f0f8ff")
+@vps(x:340,y:25,w:440,h:200)
+@ubuntu(title: "ubuntu@multipass")
 
-@nginx(x:20,y:&browser.c,w:150,h:40, title: "nginx", icon: "nginx", port: 80, bg: "#f0f8ff", fg: "#333")
-@app(x:200,y:&browser.c,w:150,h:40, title: "app", icon: "golang", port: 8081, bg: "#f0f8ff", fg: "#333")
+@nginx(x:365,y:100,w:170,h:50)
+@proxy(title: "nginx", port: 80)
+
+@app(x:585,y:100,w:170,h:50)
+@goapp(title: "app", port: 8081)
 ```
 
 ### Creating our simple Go server
@@ -309,9 +311,10 @@ http {
 
 We will need to update our scripts to handle the nginx configuration:
 
-1. Add nginx.conf transfer to `prepare.sh`:
+1. Add nginx.conf transfer to `prepare.sh` (creating the target folder in the VM first):
 
 ```bash
+multipass exec bluegreen-demo -- mkdir -p nginx
 multipass transfer ./nginx/nginx.conf bluegreen-demo:nginx/nginx.conf
 ```
 
@@ -324,8 +327,9 @@ sudo nginx -s reload
 
 Let's try it out by running:
 
-````shell
+```shell
 ./scripts/ci.sh
+```
 
 Now we should be able to access our app using the port 80:
 
@@ -333,7 +337,7 @@ Now we should be able to access our app using the port 80:
 VM_IP=$(multipass info bluegreen-demo | grep IPv4 | awk '{print $2}')
 
 curl -s http://$VM_IP/healthz | jq
-````
+```
 
 We have nginx serving our app.
 
@@ -349,59 +353,61 @@ Let's implement a blue-green deployment strategy that allows us to deploy new ve
 Here's how it works:
 
 ```nagare
-@layout(w:800,h:300)
+@layout(w:800,h:250)
 
 browser:Browser@home
-vps:VM@ubuntu {
-    nginx:Server@nginx
-    blue:Server@app
-    green:Server@app
-}
+vps:VM@ubuntu
+nginx:Server@proxy
+blue:Server@blueapp
+green:Server@greenapp
 
 browser.e --> nginx.w
 nginx.e --> blue.w
 
-@browser(x:50,y:10,w:250,h:200)
-@home(url: "http://multipass/home", bg: "#e6f3ff", fg: "rgb(0, 119, 194)", text: "Blue")
+@browser(x:20,y:25,w:250,h:200)
+@home(url: "http://multipass/home", text: "Blue", fg: "rgb(0, 119, 194)")
 
-@vps(x:350,y:&browser.c,w:400,h:200)
-@ubuntu(title: "ubuntu@multipass", bg: "#666", fg: "#eee", text: "Ubuntu", contentBg: "#f0f8ff")
+@vps(x:340,y:25,w:440,h:200)
+@ubuntu(title: "ubuntu@multipass")
 
-@nginx(x:20,y:&browser.c,w:150,h:40, title: "nginx", icon: "nginx", port: 80, bg: "#f0f8ff", fg: "#333")
-@app(x:200,w:150,h:40,icon: "golang")
+@nginx(x:365,y:100,w:170,h:50)
+@proxy(title: "nginx", port: 80)
 
-@blue(y:&nginx.c,title: "blue",  port: 8081, bg: "rgb(0, 119, 194)", fg: "#fff")
-@green(y:120,title: "green", port: 8082, bg: "rgb(0, 118, 108)", fg: "#fff")
+@blue(x:585,y:60,w:170,h:50)
+@blueapp(title: "blue", port: 8081, bg: "rgb(0, 119, 194)", fg: "#fff")
 
+@green(x:585,y:140,w:170,h:50)
+@greenapp(title: "green", port: 8082, bg: "rgb(0, 118, 108)", fg: "#fff")
 ```
 
 And after deploying and switching:
 
 ```nagare
-@layout(w:800,h:300)
+@layout(w:800,h:250)
 
 browser:Browser@home
-vps:VM@ubuntu {
-    nginx:Server@nginx
-    blue:Server@app
-    green:Server@app
-}
+vps:VM@ubuntu
+nginx:Server@proxy
+blue:Server@blueapp
+green:Server@greenapp
 
 browser.e --> nginx.w
 nginx.e --> green.w
 
-@browser(x:50,y:10,w:250,h:200)
-@home(url: "http://multipass/home", bg: "#e6f3ff", fg: "rgb(0, 118, 108)", text: "Green")
+@browser(x:20,y:25,w:250,h:200)
+@home(url: "http://multipass/home", text: "Green", fg: "rgb(0, 118, 108)")
 
-@vps(x:350,y:&browser.c,w:400,h:200)
-@ubuntu(title: "ubuntu@multipass", bg: "#666", fg: "#eee", text: "Ubuntu", contentBg: "#f0f8ff")
+@vps(x:340,y:25,w:440,h:200)
+@ubuntu(title: "ubuntu@multipass")
 
-@nginx(x:20,y:&browser.c,w:150,h:40, title: "nginx", icon: "nginx", port: 80, bg: "#f0f8ff", fg: "#333")
-@app(x:200,w:150,h:40,icon: "golang")
+@nginx(x:365,y:100,w:170,h:50)
+@proxy(title: "nginx", port: 80)
 
-@blue(y:120,title: "blue",  port: 8081, bg: "rgb(0, 119, 194)", fg: "#fff")
-@green(y:&nginx.c,title: "green", port: 8082, bg: "rgb(0, 118, 108)", fg: "#fff")
+@blue(x:585,y:60,w:170,h:50)
+@blueapp(title: "blue", port: 8081, bg: "rgb(0, 119, 194)", fg: "#fff")
 
+@green(x:585,y:140,w:170,h:50)
+@greenapp(title: "green", port: 8082, bg: "rgb(0, 118, 108)", fg: "#fff")
 ```
 
 ### Adding Color Support to Our Server
@@ -454,33 +460,17 @@ func main() {
 
 ### Updating the Deployment Scripts for Blue-Green
 
-Now that we've added color support to our server, we need to update our existing deployment scripts to handle the blue-green deployment strategy. Let's modify each script to support this new functionality:
+Now that we've added color support to our server, we need to update our deployment scripts so that each deployment goes to the color that is **not** receiving traffic.
 
-#### Updates to prepare.sh
-
-We'll update our existing `prepare.sh` script to handle the nginx configuration files for blue-green deployment:
-
-```bash
-#! /bin/bash
-
-# Cross-compile for Linux ARM64
-GOOS=linux GOARCH=arm64 go build -o bluegreendemo cmd/main.go
-
-# Transfer all required files to the VM
-multipass transfer ./bluegreendemo bluegreen-demo:bluegreendemo
-multipass transfer ./nginx/nginx.conf bluegreen-demo:nginx/nginx.conf
-multipass transfer ./scripts/apply.sh bluegreen-demo:apply.sh
-```
+`prepare.sh` does not change. `apply.sh` is where the logic lives:
 
 #### Updates to apply.sh
 
-We'll enhance our existing `apply.sh` script to handle the blue-green deployment logic:
-
 ```bash
 #! /bin/bash
 
-# Get current active color
-CURRENT_COLOR=$(curl -s http://localhost/status | jq -r .color)
+# Get current active color (empty on the very first deployment)
+CURRENT_COLOR=$(curl -s http://localhost/status | jq -r .color 2>/dev/null)
 
 # Determine next deployment color
 if [ "$CURRENT_COLOR" = "blue" ]; then
@@ -502,24 +492,28 @@ pkill -f /app/$NEXT_COLOR || true
 mv bluegreendemo /app/$NEXT_COLOR
 chmod +x /app/$NEXT_COLOR
 /app/$NEXT_COLOR --port $NEXT_PORT --color $NEXT_COLOR &
-sleep 2  # Wait for startup
+
+# Wait until the new instance is healthy (10 seconds max)
+for i in $(seq 1 10); do
+    curl -sf http://localhost:$NEXT_PORT/healthz > /dev/null && break
+    sleep 1
+done
 
 # Verify deployment
 if curl -s http://localhost:$NEXT_PORT/status | grep -q "$NEXT_COLOR"; then
-    # Switch traffic
-    sudo mv *.conf /etc/nginx/
-    sudo ln -sf /etc/nginx/$NEXT_COLOR.conf /etc/nginx/upstream.conf
-    sudo nginx -s reload
-    echo "Switched to $NEXT_COLOR"
+    echo "$NEXT_COLOR is up on port $NEXT_PORT"
 else
     echo "Deployment failed - new version not responding"
     exit 1
 fi
 ```
 
+Instead of sleeping for a fixed amount of time, the script polls the health endpoint and continues as soon as the new instance answers.
+The script needs `jq` inside the VM. If it is not there yet: `multipass exec bluegreen-demo -- sudo apt install jq -y`.
+
 #### Updates to ci.sh
 
-We'll update our existing `ci.sh` script to handle the verification of the deployment switch:
+`ci.sh` now reports which color is being served through nginx:
 
 ```bash
 #! /bin/bash
@@ -530,19 +524,19 @@ echo "Preparing deployment..."
 echo "Deploying new version..."
 multipass exec bluegreen-demo -- ./apply.sh
 
-# Verify the switch
+# Check which version is being served
 VM_IP=$(multipass info bluegreen-demo | grep IPv4 | awk '{print $2}')
 echo "Current version:"
 curl -s http://$VM_IP/status | jq
 ```
 
-If we run the ci again we should find this line:
+The instance we started in Block 1 (`/app/app`) is still listening on port 8081 and it knows nothing about colors, so we stop it once and then deploy twice:
 
 ```shell
-./scripts/ci.sh
+multipass exec bluegreen-demo -- pkill -f /app/app
 
-...
-Deployment failed! Current color is still blue
+./scripts/ci.sh   # deploys blue on port 8081
+./scripts/ci.sh   # deploys green on port 8082
 ```
 
 If we check from the host:
@@ -552,7 +546,6 @@ VM_IP=$(multipass info bluegreen-demo | grep IPv4 | awk '{print $2}')
 
 echo "Checking green"
 curl -s http://$VM_IP:8082/status | jq -r .color
-
 
 echo "Checking default"
 curl -s http://$VM_IP/status | jq -r .color
@@ -567,15 +560,15 @@ Checking default
 blue
 ```
 
-Green is running properly but nginx still points to `blue` (we hardcoded it, remember?)
+Green is running properly but nginx still points to `blue` (we hardcoded port 8081, remember?)
 
 ### Configuring Nginx for Zero-Downtime Switching
 
-The final piece is setting up nginx to smoothly switch between versions. The key is to use nginx's upstream feature and symbolic links to make the switch instant and atomic.
+The final piece is making nginx switch between versions. We will use nginx's `upstream` feature and a symbolic link that points to the configuration of the active color.
 
 #### 1. Setting up the Configuration Structure
 
-We'll create three configuration files:
+We'll have three configuration files:
 
 ```text
 nginx/
@@ -630,27 +623,35 @@ http {
 
 #### 4. Implementing the Switch Mechanism
 
-The switching mechanism is simple but effective:
-
-1. Upload the configuration:
+1. Transfer the two new files in `prepare.sh`, next to `nginx.conf`:
 
    ```bash
-   multipass transfer ./nginx/nginx.conf bluegreen-demo:nginx/nginx.conf
+   multipass transfer ./nginx/blue.conf bluegreen-demo:nginx/blue.conf
+   multipass transfer ./nginx/green.conf bluegreen-demo:nginx/green.conf
    ```
 
-2. Set up the active configuration using a symbolic link:
+2. In `apply.sh`, switch traffic once the new version is verified:
+
    ```bash
-   sudo mv *.conf /etc/nginx/
-   sudo ln -sf /etc/nginx/$NEXT_COLOR.conf /etc/nginx/upstream.conf
-   sudo nginx -s reload
+   # Verify deployment
+   if curl -s http://localhost:$NEXT_PORT/status | grep -q "$NEXT_COLOR"; then
+       # Switch traffic
+       sudo cp nginx/*.conf /etc/nginx/
+       sudo ln -sf /etc/nginx/$NEXT_COLOR.conf /etc/nginx/upstream.conf
+       sudo nginx -s reload
+       echo "Switched to $NEXT_COLOR"
+   else
+       echo "Deployment failed - new version not responding"
+       exit 1
+   fi
    ```
 
 This setup gives us two key benefits:
 
-- **Zero Downtime**: The switch is instant and atomic
-- **Easy Rollback**: We can quickly switch back by changing the symbolic link
+- **No dropped requests**: nginx only reads the configuration on `reload`, and the reload is graceful. New workers start with the new upstream while the old workers finish the requests they were already serving. The previous color keeps running, so those in-flight requests complete normally.
+- **Easy Rollback**: The previous version is still running. We can switch back by pointing the symbolic link to the other color and reloading nginx.
 
-If we run our ci again and again we should be seeing our color changing from green to blue:
+If we run our ci again and again we should see the color alternating between green and blue:
 
 ```shell
 VM_IP=$(multipass info bluegreen-demo | grep IPv4 | awk '{print $2}')
@@ -661,20 +662,20 @@ curl -s http://$VM_IP/status | jq -r .color
 
 ### Conclusion
 
-We've successfully created a simple but effective blue-green deployment system that:
+We've created a simple blue-green deployment system that:
 
-- Enables zero-downtime deployments on a single VPS
-- Uses nginx for instant traffic switching
+- Deploys new versions on a single VPS without dropping requests
+- Uses nginx for traffic switching
 - Keeps the previous version ready for quick rollbacks
 - Requires minimal infrastructure
+
+There are things this setup does not cover: the instances do not survive a reboot of the VM (they would need a systemd unit), and database migrations need their own strategy since both versions share the same data.
 
 This approach shows how we can adapt modern deployment practices to a lean, cost-effective setup inspired by [levelsio](https://x.com/levelsio?lang=en)'s philosophy. While this example uses Go, the same principles can work with any compiled language.
 
 #### Next Steps
 
-In the upcoming post, we'll take this solution further by:
+Some ways of taking this solution further:
 
 - Integrating it with GitHub Actions for automated deployments
-- Adding Cloudflare on top of our server to minimize the amount of traffic and process the app has to perform
-
-Stay tuned to see how we can make this simple setup even more robust!
+- Adding Cloudflare in front of the server to reduce the traffic and work the app has to handle

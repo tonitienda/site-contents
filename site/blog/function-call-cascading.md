@@ -8,7 +8,7 @@ In my case, I have a preference for writing code that reads like recipes. I stri
 
 During a recent refactoring process, I encountered a situation where the code followed a different style, and I found it more challenging to reason about, test, and reuse. Yet, I couldn't pinpoint a specific term or a clear, general rationale to explain why I felt that way.
 
-Upon reflection, I discovered the root of the problem, and with the help of Chat GPT, I uncovered the terms associated with those distinct styles.
+Upon reflection, I discovered the root of the problem, and with the help of ChatGPT, I uncovered the terms associated with those distinct styles.
 
 To illustrate the problem clearly and make it more apparent, I will provide an example.
 
@@ -22,27 +22,24 @@ One way of implementing this functionality is using function call cascading.
 We can visualize it as a sequence:
 
 ```nagare
-@layout(h:300,w:800)
+@layout(w:800,h:300)
 
-registerUser@fn
-validateUser@fn
-createUser@fn
-sendConfirmationEmail@fn
-logRegistration@fn
+registerUser:Rectangle
+validateUser:Rectangle
+createUser:Rectangle
+sendConfirmationEmail:Rectangle
+logRegistration:Rectangle
 
+@registerUser(x:20,y:10,w:240,h:40)
+@validateUser(x:150,y:70,w:240,h:40)
+@createUser(x:280,y:130,w:240,h:40)
+@sendConfirmationEmail(x:410,y:190,w:240,h:40)
+@logRegistration(x:540,y:250,w:240,h:40)
 
-@fn(h:30,w:300)
-
-@registerUser(x:0,y:0)
-@validateUser(x:100,y:50)
-@createUser(x:200,y:100)
-@sendConfirmationEmail(x:300,y:150)
-@logRegistration(x:400,y:200)
-
-registerUser.sw --> validateUser.w
-validateUser.sw --> createUser.w
-createUser.sw --> sendConfirmationEmail.w
-sendConfirmationEmail.sw --> logRegistration.w
+registerUser.s --> validateUser.w
+validateUser.s --> createUser.w
+createUser.s --> sendConfirmationEmail.w
+sendConfirmationEmail.s --> logRegistration.w
 ```
 
 And the code would look like:
@@ -96,27 +93,24 @@ to be executed.
 As a sequence it would look like:
 
 ```nagare
-@layout(h:300,w:800)
+@layout(w:800,h:300)
 
-registerUser
-validateUser@fn
-createUser@fn
-sendConfirmationEmail@fn
-logRegistration@fn
+registerUser:Rectangle
+validateUser:Rectangle
+createUser:Rectangle
+sendConfirmationEmail:Rectangle
+logRegistration:Rectangle
 
+@registerUser(x:60,y:130,w:240,h:40)
+@validateUser(x:480,y:25,w:240,h:40)
+@createUser(x:480,y:95,w:240,h:40)
+@sendConfirmationEmail(x:480,y:165,w:240,h:40)
+@logRegistration(x:480,y:235,w:240,h:40)
 
-@fn(h:30,w:300,x:150)
-
-@registerUser(x:0,y:0,h:280, w:30)
-@validateUser(y:55)
-@createUser(y:125)
-@sendConfirmationEmail(y:195)
-@logRegistration(y:265)
-
-registerUser.en --> validateUser.w
+registerUser.e --> validateUser.w
 registerUser.e --> createUser.w
-registerUser.es --> sendConfirmationEmail.w
-registerUser.se --> logRegistration.w
+registerUser.e --> sendConfirmationEmail.w
+registerUser.e --> logRegistration.w
 ```
 
 And this is the code:
@@ -170,90 +164,94 @@ For instance, let's consider the `registerUser` function with the following goal
 
 In this case, the `validateUser` function will **inherit** the same goals as `registerUser`. Similarly, the `createUser` function will inherit all goals except for the validation of the user, and so on.
 
-```mermaid
+```nagare
+@layout(w:800,h:290)
 
-flowchart LR
+registerUser:Rectangle
+validateUser:Rectangle
+createUser:Rectangle
+sendConfirmationEmail:Rectangle
+logRegistration:Rectangle
 
-subgraph Functions
-  registerUser
-  validateUser
-  createUser
-  sendConfirmationEmail
-  logRegistration
-end
+registerUser_validate:Rectangle@validate
+registerUser_create:Rectangle@create
+registerUser_email:Rectangle@email
+registerUser_log:Rectangle@log
+validateUser_validate:Rectangle@validate
+validateUser_create:Rectangle@create
+validateUser_email:Rectangle@email
+validateUser_log:Rectangle@log
+createUser_create:Rectangle@create
+createUser_email:Rectangle@email
+createUser_log:Rectangle@log
+sendConfirmationEmail_email:Rectangle@email
+sendConfirmationEmail_log:Rectangle@log
+logRegistration_log:Rectangle@log
 
-subgraph Goals
-  validate-user[validate user]
-  create-user[create user]
-  send-confirmation-email[send confirmation email]
-  log-registration[log registration]
-end
+@registerUser(x:10,y:10,w:220,h:40)
+@validateUser(x:10,y:66,w:220,h:40)
+@createUser(x:10,y:122,w:220,h:40)
+@sendConfirmationEmail(x:10,y:178,w:220,h:40)
+@logRegistration(x:10,y:234,w:220,h:40)
 
-registerUser --> validateUser
-registerUser -.- validate-user
-registerUser -.- create-user
-registerUser -.- send-confirmation-email
-registerUser -.- log-registration
+@registerUser_validate(x:250,y:10,w:128,h:40)
+@registerUser_create(x:388,y:10,w:128,h:40)
+@registerUser_email(x:526,y:10,w:128,h:40)
+@registerUser_log(x:664,y:10,w:128,h:40)
+@validateUser_validate(x:250,y:66,w:128,h:40)
+@validateUser_create(x:388,y:66,w:128,h:40)
+@validateUser_email(x:526,y:66,w:128,h:40)
+@validateUser_log(x:664,y:66,w:128,h:40)
+@createUser_create(x:388,y:122,w:128,h:40)
+@createUser_email(x:526,y:122,w:128,h:40)
+@createUser_log(x:664,y:122,w:128,h:40)
+@sendConfirmationEmail_email(x:526,y:178,w:128,h:40)
+@sendConfirmationEmail_log(x:664,y:178,w:128,h:40)
+@logRegistration_log(x:664,y:234,w:128,h:40)
 
-
-validateUser --> createUser
-validateUser -.->validate-user
-validateUser -.- create-user
-validateUser -.- send-confirmation-email
-validateUser -.- log-registration
-
-
-createUser --> sendConfirmationEmail
-createUser -.->create-user
-createUser -.- send-confirmation-email
-createUser -.- log-registration
-
-
-sendConfirmationEmail --> logRegistration
-sendConfirmationEmail -.->send-confirmation-email
-sendConfirmationEmail -.- log-registration
-
-
-logRegistration -.->log-registration
+@validate(title: "validate user", bg: "#0b7285", fg: "#fff")
+@create(title: "create user", bg: "#1864ab", fg: "#fff")
+@email(title: "send email", bg: "#5f3dc4", fg: "#fff")
+@log(title: "log registration", bg: "#a61e4d", fg: "#fff")
 ```
 
-```mermaid
+```nagare
+@layout(w:800,h:290)
 
-flowchart LR
+registerUser:Rectangle
+validateUser:Rectangle
+createUser:Rectangle
+sendConfirmationEmail:Rectangle
+logRegistration:Rectangle
 
-subgraph Functions
-  registerUser
-  validateUser
-  createUser
-  sendConfirmationEmail
-  logRegistration
-end
+registerUser_validate:Rectangle@validate
+registerUser_create:Rectangle@create
+registerUser_email:Rectangle@email
+registerUser_log:Rectangle@log
+validateUser_validate:Rectangle@validate
+createUser_create:Rectangle@create
+sendConfirmationEmail_email:Rectangle@email
+logRegistration_log:Rectangle@log
 
-subgraph Goals
-  validate-user[validate user]
-  create-user[create user]
-  send-confirmation-email[send confirmation email]
-  log-registration[log registration]
-end
+@registerUser(x:10,y:10,w:220,h:40)
+@validateUser(x:10,y:66,w:220,h:40)
+@createUser(x:10,y:122,w:220,h:40)
+@sendConfirmationEmail(x:10,y:178,w:220,h:40)
+@logRegistration(x:10,y:234,w:220,h:40)
 
-registerUser --> validateUser
-registerUser --> createUser
-registerUser --> sendConfirmationEmail
-registerUser --> logRegistration
+@registerUser_validate(x:250,y:10,w:128,h:40)
+@registerUser_create(x:388,y:10,w:128,h:40)
+@registerUser_email(x:526,y:10,w:128,h:40)
+@registerUser_log(x:664,y:10,w:128,h:40)
+@validateUser_validate(x:250,y:66,w:128,h:40)
+@createUser_create(x:388,y:122,w:128,h:40)
+@sendConfirmationEmail_email(x:526,y:178,w:128,h:40)
+@logRegistration_log(x:664,y:234,w:128,h:40)
 
-registerUser -.- validate-user
-registerUser -.- create-user
-registerUser -.- send-confirmation-email
-registerUser -.- log-registration
-
-
-validateUser -.->validate-user
-
-createUser -.->create-user
-
-sendConfirmationEmail -.->send-confirmation-email
-
-logRegistration -.->log-registration
+@validate(title: "validate user", bg: "#0b7285", fg: "#fff")
+@create(title: "create user", bg: "#1864ab", fg: "#fff")
+@email(title: "send email", bg: "#5f3dc4", fg: "#fff")
+@log(title: "log registration", bg: "#a61e4d", fg: "#fff")
 ```
 
 This means that I cannot use any of the intermediate functions in a different context than the one aimed at achieving all those goals.
@@ -268,9 +266,7 @@ On the other hand, the `validateUser` function should solely be responsible for 
 
 ### Testing
 
-When conducting integration testing on the `registerUser` function (or any other top-level entry point), it becomes necessary to mock the entire I/O environment to ensure
-
-correct behavior. However, it would be preferable to conduct unit tests on the individual composed functions in isolation.
+When conducting integration testing on the `registerUser` function (or any other top-level entry point), it becomes necessary to mock the entire I/O environment to ensure correct behavior. However, it would be preferable to conduct unit tests on the individual composed functions in isolation.
 
 As a result of the objective and responsibility coupling, when function call cascading is used, we find ourselves obligated to mock the environment for testing each of the composed functions as well.
 

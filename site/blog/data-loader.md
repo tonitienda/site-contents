@@ -1,6 +1,6 @@
 # Understanding the Dataloader
 
-[Dataloader](https://github.com/graphql/dataloader) is one of the packages I find more useful and smart from the ones I have in my toolbox.
+[Dataloader](https://github.com/graphql/dataloader) is one of the most useful and smart packages I have in my toolbox.
 
 In this post we are going to navigate a simple but complex enough example to find out the need for a Dataloader.
 After that we will implement a naive version of the dataloader to understand its beauty and how useful it is.
@@ -25,341 +25,91 @@ PaymentProcessor depends on DatabaseConnector and CacheManager.
 Logger has no dependencies (it's a foundational library).
 ```
 
-In JSON format:
+The information lives in two different services: one knows about dependencies, the other one about the metadata of each library (owner, license, etc).
 
-```json
-[
-  {
-    "name": "WebRender",
-    "version": "1.0.0",
-    "dependencies": [
-      {
-        "name": "HttpClient",
-        "version": "2.1.0"
-      },
-      {
-        "name": "Utils",
-        "version": "3.0.0"
-      },
-      {
-        "name": "Logger",
-        "version": "1.2.0"
-      }
-    ]
-  },
-  {
-    "name": "HttpClient",
-    "version": "2.1.0",
-    "dependencies": [
-      {
-        "name": "NetworkTools",
-        "version": "1.5.0"
-      },
-      {
-        "name": "Logger",
-        "version": "1.2.0"
-      }
-    ]
-  },
-  {
-    "name": "Utils",
-    "version": "3.0.0",
-    "dependencies": [
-      {
-        "name": "NetworkTools",
-        "version": "1.5.0"
-      },
-      {
-        "name": "CacheManager",
-        "version": "4.2.0"
-      },
-      {
-        "name": "Logger",
-        "version": "1.2.0"
-      }
-    ]
-  },
-  {
-    "name": "NetworkTools",
-    "version": "1.5.0",
-    "dependencies": [
-      {
-        "name": "Logger",
-        "version": "1.2.0"
-      }
-    ]
-  },
-  {
-    "name": "CacheManager",
-    "version": "4.2.0",
-    "dependencies": [
-      {
-        "name": "Logger",
-        "version": "1.2.0"
-      }
-    ]
-  },
-  {
-    "name": "DatabaseConnector",
-    "version": "2.4.0",
-    "dependencies": [
-      {
-        "name": "NetworkTools",
-        "version": "1.5.0"
-      },
-      {
-        "name": "CacheManager",
-        "version": "4.2.0"
-      }
-    ]
-  },
-  {
-    "name": "AuthService",
-    "version": "1.1.0",
-    "dependencies": [
-      {
-        "name": "HttpClient",
-        "version": "2.1.0"
-      },
-      {
-        "name": "Logger",
-        "version": "1.2.0"
-      }
-    ]
-  },
-  {
-    "name": "ApiGateway",
-    "version": "3.3.0",
-    "dependencies": [
-      {
-        "name": "HttpClient",
-        "version": "2.1.0"
-      },
-      {
-        "name": "DatabaseConnector",
-        "version": "2.4.0"
-      }
-    ]
-  },
-  {
-    "name": "PaymentProcessor",
-    "version": "5.1.0",
-    "dependencies": [
-      {
-        "name": "DatabaseConnector",
-        "version": "2.4.0"
-      },
-      {
-        "name": "CacheManager",
-        "version": "4.2.0"
-      }
-    ]
-  },
-  {
-    "name": "Logger",
-    "version": "1.2.0",
-    "dependencies": []
-  }
-]
+And this is the view we want to implement for `WebRender`:
+
+```text
+WebRender 1.0.0 (WebDevCorp, MIT)
+  HttpClient 2.1.0 (NetToolsInc, Apache-2.0)
+    NetworkTools 1.5.0 (NetToolsInc, MIT)
+      Logger 1.2.0 (LoggerTools, MIT)
+    Logger 1.2.0 (LoggerTools, MIT)
+  Utils 3.0.0 (CoreUtils, GPL-3.0)
+    NetworkTools 1.5.0 (NetToolsInc, MIT)
+      Logger 1.2.0 (LoggerTools, MIT)
+    CacheManager 4.2.0 (TechCore, MIT)
+      Logger 1.2.0 (LoggerTools, MIT)
+    Logger 1.2.0 (LoggerTools, MIT)
+  Logger 1.2.0 (LoggerTools, MIT)
 ```
 
-This is the metadata of the libraries:
-
-```json
-[
-  {
-    "name": "WebRender",
-    "owner": "WebDevCorp",
-    "repo_url": "https://github.com/WebDevCorp/WebRender",
-    "release_date": "2023-01-15",
-    "license": "MIT",
-    "maintainers": [
-      "Alice Johnson",
-      "Bob Smith"
-    ]
-  },
-  {
-    "name": "HttpClient",
-    "owner": "NetToolsInc",
-    "repo_url": "https://github.com/NetToolsInc/HttpClient",
-    "release_date": "2022-09-30",
-    "license": "Apache-2.0",
-    "maintainers": [
-      "Charlie Brown",
-      "Dave White"
-    ]
-  },
-  {
-    "name": "Utils",
-    "owner": "CoreUtils",
-    "repo_url": "https://github.com/CoreUtils/Utils",
-    "release_date": "2021-12-05",
-    "license": "GPL-3.0",
-    "maintainers": [
-      "Eve Green",
-      "Frank Black"
-    ]
-  },
-  {
-    "name": "NetworkTools",
-    "owner": "NetToolsInc",
-    "repo_url": "https://github.com/NetToolsInc/NetworkTools",
-    "release_date": "2021-08-22",
-    "license": "MIT",
-    "maintainers": [
-      "Grace Blue"
-    ]
-  },
-  {
-    "name": "CacheManager",
-    "owner": "TechCore",
-    "repo_url": "https://github.com/TechCore/CacheManager",
-    "release_date": "2023-05-10",
-    "license": "MIT",
-    "maintainers": [
-      "Hannah Red",
-      "Ivy Gold"
-    ]
-  },
-  {
-    "name": "DatabaseConnector",
-    "owner": "DatabaseTech",
-    "repo_url": "https://github.com/DatabaseTech/DatabaseConnector",
-    "release_date": "2022-11-20",
-    "license": "Apache-2.0",
-    "maintainers": [
-      "Jack Silver"
-    ]
-  },
-  {
-    "name": "AuthService",
-    "owner": "AuthCorp",
-    "repo_url": "https://github.com/AuthCorp/AuthService",
-    "release_date": "2023-03-14",
-    "license": "MIT",
-    "maintainers": [
-      "Kevin Purple",
-      "Lily Orange"
-    ]
-  },
-  {
-    "name": "ApiGateway",
-    "owner": "GatewayTech",
-    "repo_url": "https://github.com/GatewayTech/ApiGateway",
-    "release_date": "2022-07-01",
-    "license": "GPL-3.0",
-    "maintainers": [
-      "Mason Yellow"
-    ]
-  },
-  {
-    "name": "PaymentProcessor",
-    "owner": "FinTechCo",
-    "repo_url": "https://github.com/FinTechCo/PaymentProcessor",
-    "release_date": "2023-02-17",
-    "license": "MIT",
-    "maintainers": [
-      "Nina Blue",
-      "Oscar Grey"
-    ]
-  },
-  {
-    "name": "Logger",
-    "owner": "LoggerTools",
-    "repo_url": "https://github.com/LoggerTools/Logger",
-    "release_date": "2020-04-10",
-    "license": "MIT",
-    "maintainers": [
-      "Paul Black"
-    ]
-  }
-]
-```
-
-And this is the view we want to implement:![View](https://raw.githubusercontent.com/tsoobame/dataloader/main/view.png)
-
-
+The tree has 12 nodes but only 6 different libraries. Keep those numbers in mind.
 
 ## Initial Setup
 
-### Create the package
+Create the package and install express:
 
 ```shell
 mkdir dataloader
 cd dataloader
 npm init -y
-```
-
-### Install express
-
-```shell
 npm install express
+mkdir src data
 ```
 
-### Make the package a module to allow using import
+To be able to use `import` we need to add
 
-We need to add
 ```json
   "type": "module",
 ```
 
 to the package.json file.
 
-### Create the files
+### Data
 
-```shell
-touch src/index.js
+Save the data in two json files.
+
+`data/dependencies.json`:
+
+```json
+[
+  {"name": "WebRender", "version": "1.0.0", "dependencies": [{"name": "HttpClient", "version": "2.1.0"}, {"name": "Utils", "version": "3.0.0"}, {"name": "Logger", "version": "1.2.0"}]},
+  {"name": "HttpClient", "version": "2.1.0", "dependencies": [{"name": "NetworkTools", "version": "1.5.0"}, {"name": "Logger", "version": "1.2.0"}]},
+  {"name": "Utils", "version": "3.0.0", "dependencies": [{"name": "NetworkTools", "version": "1.5.0"}, {"name": "CacheManager", "version": "4.2.0"}, {"name": "Logger", "version": "1.2.0"}]},
+  {"name": "NetworkTools", "version": "1.5.0", "dependencies": [{"name": "Logger", "version": "1.2.0"}]},
+  {"name": "CacheManager", "version": "4.2.0", "dependencies": [{"name": "Logger", "version": "1.2.0"}]},
+  {"name": "DatabaseConnector", "version": "2.4.0", "dependencies": [{"name": "NetworkTools", "version": "1.5.0"}, {"name": "CacheManager", "version": "4.2.0"}]},
+  {"name": "AuthService", "version": "1.1.0", "dependencies": [{"name": "HttpClient", "version": "2.1.0"}, {"name": "Logger", "version": "1.2.0"}]},
+  {"name": "ApiGateway", "version": "3.3.0", "dependencies": [{"name": "HttpClient", "version": "2.1.0"}, {"name": "DatabaseConnector", "version": "2.4.0"}]},
+  {"name": "PaymentProcessor", "version": "5.1.0", "dependencies": [{"name": "DatabaseConnector", "version": "2.4.0"}, {"name": "CacheManager", "version": "4.2.0"}]},
+  {"name": "Logger", "version": "1.2.0", "dependencies": []}
+]
 ```
 
-### Create a basic server
+`data/metadata.json`:
 
-```javascript
-// src/index.js
-import express from "express";
-
-const app = express();
-
-app.get("/", (req, res) => {
-  res.send("Hello World");
-});
-
-app.listen(3000, () => {
-  console.log("Server is running on port 3000");
-});
+```json
+[
+  {"name": "WebRender", "owner": "WebDevCorp", "repo_url": "https://github.com/WebDevCorp/WebRender", "release_date": "2023-01-15", "license": "MIT", "maintainers": ["Alice Johnson", "Bob Smith"]},
+  {"name": "HttpClient", "owner": "NetToolsInc", "repo_url": "https://github.com/NetToolsInc/HttpClient", "release_date": "2022-09-30", "license": "Apache-2.0", "maintainers": ["Charlie Brown", "Dave White"]},
+  {"name": "Utils", "owner": "CoreUtils", "repo_url": "https://github.com/CoreUtils/Utils", "release_date": "2021-12-05", "license": "GPL-3.0", "maintainers": ["Eve Green", "Frank Black"]},
+  {"name": "NetworkTools", "owner": "NetToolsInc", "repo_url": "https://github.com/NetToolsInc/NetworkTools", "release_date": "2021-08-22", "license": "MIT", "maintainers": ["Grace Blue"]},
+  {"name": "CacheManager", "owner": "TechCore", "repo_url": "https://github.com/TechCore/CacheManager", "release_date": "2023-05-10", "license": "MIT", "maintainers": ["Hannah Red", "Ivy Gold"]},
+  {"name": "DatabaseConnector", "owner": "DatabaseTech", "repo_url": "https://github.com/DatabaseTech/DatabaseConnector", "release_date": "2022-11-20", "license": "Apache-2.0", "maintainers": ["Jack Silver"]},
+  {"name": "AuthService", "owner": "AuthCorp", "repo_url": "https://github.com/AuthCorp/AuthService", "release_date": "2023-03-14", "license": "MIT", "maintainers": ["Kevin Purple", "Lily Orange"]},
+  {"name": "ApiGateway", "owner": "GatewayTech", "repo_url": "https://github.com/GatewayTech/ApiGateway", "release_date": "2022-07-01", "license": "GPL-3.0", "maintainers": ["Mason Yellow"]},
+  {"name": "PaymentProcessor", "owner": "FinTechCo", "repo_url": "https://github.com/FinTechCo/PaymentProcessor", "release_date": "2023-02-17", "license": "MIT", "maintainers": ["Nina Blue", "Oscar Grey"]},
+  {"name": "Logger", "owner": "LoggerTools", "repo_url": "https://github.com/LoggerTools/Logger", "release_date": "2020-04-10", "license": "MIT", "maintainers": ["Paul Black"]}
+]
 ```
-
-### Run the server
-
-```shell
-node src/index.js
-```
-
-### Try it out
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-You should see "Hello World".
-
-## Data 
-
-Save the data in json files like:
-
-- data/dependencies.json
-- data/metadata.json
 
 ## Step 1: Naive implementation
 
-We are going to implement an endpoint (actually simulated) that returns the direct dependencies of one or more libraries.
+### libraryService.js
 
-Crete the file:
-
-```shell
-touch src/libraryService.js
-```
-
-Implement a fake service that returns data based on the json files we just created.
-We are adding a delay to simulate a real service and we are logging the requests to the console
-for debugging reasons.
+We are going to simulate the two remote services with a module that returns data based on the json files we just created.
+There is a delay to simulate a real service, and every request is logged to the console so we can see what is going on.
 
 ```javascript
 // src/libraryService.js
@@ -369,474 +119,378 @@ import metadata from "../data/metadata.json" with { type: "json" };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function getDependencies(names) {
-  console.log(new Date(), "GET /dependencies?names=" + names.join(","));
-  await sleep(200);
+  console.log("GET /dependencies?names=" + names.join(","));
+  await sleep(100);
   return names.map((name) => dependencies.find((d) => d.name === name));
 }
 
 export async function getMetadata(names) {
-  console.log(new Date(), "GET /metadata?names=" + names.join(","));
-  await sleep(200);
+  console.log("GET /metadata?names=" + names.join(","));
+  await sleep(100);
   return names.map((name) => metadata.find((d) => d.name === name));
 }
 ```
 
-Let's add our resolver:
-
-```shell
-touch src/resolver.js
-```
-
-```javascript
-// src/resolver.js
-import { getDependencies, getMetadata } from "./libraryService.js";
-
-export async function getDependenciesWithMetadata(names) {
-  const libs = await getDependencies(names);
-
-  for (const lib of libs) {
-    lib.metadata = await getMetadata(lib.dependencies.map((d) => d.name));
-    lib.dependencies = await getMetadata(
-      lib.dependencies.map((dep) => dep.name)
-    );
-  }
-
-  return libs;
-}
-```
-
-Let's add a new endpoint to our server that returns the dependencies of a library:
-
-```javascript
-// src/index.js
-import { getDependenciesWithMetadata } from "./resolver.js";
-...
-app.get("/dependencies", async (req, res) => {
-  const names = req.query.names.split(",");
-  const libs = await getDependenciesWithMetadata(names);
-
-  res.json(libs);
-});
-...
-```
-
-Let's test it:
-
-```shell
-curl "http://localhost:3000/dependencies?names=WebRender,HttpClient"
-```
-
-You should see the dependencies of WebRender and HttpClient.
-The log of the server will show:
-
-```text
-2025-02-05T17:13:27.910Z GET /dependencies?names=WebRender,HttpClient
-2025-02-05T17:13:28.113Z GET /metadata?names=HttpClient,Utils,Logger
-2025-02-05T17:13:28.317Z GET /metadata?names=HttpClient,Utils,Logger
-2025-02-05T17:13:28.519Z GET /metadata?names=NetworkTools,Logger
-2025-02-05T17:13:28.722Z GET /metadata?names=NetworkTools,Logger
-```
-
-
-### datasource.js
-
-The datasource allows us to retrieve one or multiple users by id. Contract is not random, it is already based on the real dataloader so there will be minimal changes over the course of the post. Data is defined in a file within the project. Code is pretty simple:
-
-```javascript
-const users = require("./users.json");
-
-const getUsersFromFile = (ids) =>
-  ids.map((id) => users.find((u) => u.id === id));
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function loadMany(ids) {
-  console.log(`GET /users?ids=${ids}`);
-
-  await sleep(100);
-  return getUsersFromFile(ids);
-}
-
-async function load(id) {
-  const results = await loadMany([id]);
-  return results[0];
-}
-
-module.exports = {
-  load,
-  loadMany,
-};
-```
-
-The only interesting method is loadMany. We will print the requests to the simulated service so we can check the console. There will be a delay to resolve the promise, so we can simulate better and understand why dataloader is so good.
-
-A very important requirement is that data needs to be returned to the caller in the right order and all elements need to be returned (same length of ids and results arrays). This will be clear when we put in place the dataloader.
+Both functions receive a list of names and return a list of results. A very important requirement is that data needs to be returned to the caller in the same order as the names, and all elements need to be returned (same length of names and results arrays). This will be clear when we put in place the dataloader.
 
 ### resolver.js
 
-Resolver will use the datasource received by parameter to load friendship data about users. It can receive the levels of friends we want to get, so it will use a recursive approach to load friends of friends until all levels are fetched.
+The resolver builds the tree. It loads the dependencies and the metadata of a library and then does the same, recursively, for each of its dependencies.
+
+It does not call the service directly. It receives `loaders`: objects with a `load(name)` function. The contract is not random, it is based on the real dataloader, so the resolver will not change over the course of the post.
 
 ```javascript
-async function getFriends(datasource, user, levels) {
-  if (levels == 0) {
-    return { id: user.id, name: user.name };
-  }
-
-  const friends = await datasource.loadMany(user.friends);
+// src/resolver.js
+export async function getTree(loaders, name) {
+  const [library, metadata] = await Promise.all([
+    loaders.dependencies.load(name),
+    loaders.metadata.load(name),
+  ]);
 
   return {
-    ...user,
-    friends: await Promise.all(
-      friends.map((f) => getFriends(datasource, f, levels - 1))
+    name,
+    version: library.version,
+    owner: metadata.owner,
+    license: metadata.license,
+    dependencies: await Promise.all(
+      library.dependencies.map((d) => getTree(loaders, d.name))
     ),
   };
 }
-
-async function getUserWithFriends(datasource, id, levels = 1) {
-  const user = await datasource.load(id);
-  return getFriends(datasource, user, levels);
-}
-
-module.exports = { getUserWithFriends };
 ```
 
-It uses a brute force approach on purpose. The code is simple but far away from being optimal. In one method it looks obvious, but sometimes, when we are building graphql or similar apis, or complex workflows we might be doing exactly this kind of brute force requests.
+It uses a brute force approach on purpose. The code is simple but far away from being optimal. In one function it looks obvious, but sometimes, when we are building graphql or similar apis, or complex workflows, we might be doing exactly this kind of brute force requests.
 
 ### view.js
 
-Nothing advanced. Just render users friends in a nested way.
+Nothing advanced. Just render the libraries in a nested way.
 
 ```javascript
-function render(user) {
-  return `<div style="padding-left: 12px;background-color:#def"> ${user.name} ${
-    user.friends ? user.friends.map((u) => render(u)).join("") : ""
-  } </div>`;
+// src/view.js
+export function render(node) {
+  return `<div style="padding-left: 16px">
+    ${node.name} ${node.version} (${node.owner}, ${node.license})
+    ${node.dependencies.map(render).join("")}
+  </div>`;
 }
-
-module.exports = {
-  render,
-};
 ```
 
-### server.js
+### index.js
 
 ```javascript
-const express = require("express");
-const PORT = 3000;
+// src/index.js
+import express from "express";
+import * as libraryService from "./libraryService.js";
+import { getTree } from "./resolver.js";
+import { render } from "./view.js";
+
 const app = express();
 
-const datasource = require("./datasource");
-const resolver = require("./resolver");
-const view = require("./view");
-
-app.get(`/user-with-friends/:id`, async (req, res) => {
-  const id = req.params.id;
-  const levels = req.query.levels || 1;
-
-  const user = await resolver.getUserWithFriends(datasource, id, levels);
-
-  res.send(view.render(user));
+// No cache, no batching: each load is a request to the service
+const direct = (loadManyFn) => ({
+  load: async (name) => (await loadManyFn([name]))[0],
 });
 
-app.listen(PORT, () => console.log(`Fakebook listening to ${PORT}`));
+app.get("/tree/:name", async (req, res) => {
+  const loaders = {
+    dependencies: direct(libraryService.getDependencies),
+    metadata: direct(libraryService.getMetadata),
+  };
+
+  const tree = await getTree(loaders, req.params.name);
+
+  res.send(render(tree));
+});
+
+app.listen(3000, () => {
+  console.log("Server is running on port 3000");
+});
 ```
 
-## Run
+### Run
 
 ```shell
-node index.js
+node src/index.js
 ```
 
-## Test 1
+And open [http://localhost:3000/tree/WebRender](http://localhost:3000/tree/WebRender).
 
-We will render friends of user 1. Only 1 level:
+If we check our console we will find:
 
 ```text
-http://localhost:3000/user-with-friends/1
+GET /dependencies?names=WebRender
+GET /metadata?names=WebRender
+GET /dependencies?names=HttpClient
+GET /metadata?names=HttpClient
+GET /dependencies?names=Utils
+GET /metadata?names=Utils
+GET /dependencies?names=Logger
+GET /metadata?names=Logger
+GET /dependencies?names=NetworkTools
+GET /metadata?names=NetworkTools
+GET /dependencies?names=Logger
+GET /metadata?names=Logger
+GET /dependencies?names=NetworkTools
+GET /metadata?names=NetworkTools
+GET /dependencies?names=CacheManager
+GET /metadata?names=CacheManager
+GET /dependencies?names=Logger
+GET /metadata?names=Logger
+GET /dependencies?names=Logger
+GET /metadata?names=Logger
+GET /dependencies?names=Logger
+GET /metadata?names=Logger
+GET /dependencies?names=Logger
+GET /metadata?names=Logger
 ```
 
-If we check in our console we will find:
+We are loading data for 6 libraries but we are doing 24 requests: two for each node of the tree. `Logger` alone is requested 5 times to each service. We could easily improve the situation by adding some sort of cache per request.
 
-```text
-GET /users?ids=1
-GET /users?ids=2,3
-```
+## Step 2: Cache per request
 
-All good. We requested user 1 and their friends 2 and 3.
-
-## Test 2
-
-Let's try by loading 3 levels:
-
-```text
-http://localhost:3000/user-with-friends/1?levels=3
-```
-
-Things are getting interesting here:
-
-```text
-GET /users?ids=1
-GET /users?ids=2,3
-GET /users?ids=1,3
-GET /users?ids=1,2,4
-GET /users?ids=2,3
-GET /users?ids=1,2,4
-GET /users?ids=2,3
-GET /users?ids=1,3
-GET /users?ids=3,5
-```
-
-We are loading data for users 1,2,3,4,5 but we are doing 9 requests. We are requesting the same users again and again. We could easily improve the situation adding some sort of cache per request.
-
-Cache per request
 We are going to add a cache to the system. It will be empty at the start of each request, so we do not need to worry about expirations. The benefits will be:
 
-Do not request the same resource twice to the remote source during the same request.
-As side effect, if we try to get the same resource twice during the same request, we will get the same data. So mutations of the resources in between a request will not provide incoherent results.
+- We do not request the same resource twice to the remote source during the same request.
+- As a side effect, if we try to get the same resource twice during the same request, we will get the same data. So mutations of the resources in the middle of a request will not provide incoherent results.
 
 ### cache.js
 
 Simple cache implementation:
 
 ```javascript
-function make(loadManyFn) {
+// src/cache.js
+export function make(loadManyFn) {
   const cache = {};
 
-  async function loadMany(ids) {
-    const notCachedIds = ids.filter((id) => !cache[id]);
+  async function loadMany(names) {
+    const notCached = names.filter((name) => !cache[name]);
 
-    if (notCachedIds.length > 0) {
-      const results = await loadManyFn(notCachedIds);
-      notCachedIds.forEach((id, idx) => (cache[id] = results[idx]));
+    if (notCached.length > 0) {
+      const results = await loadManyFn(notCached);
+      notCached.forEach((name, idx) => (cache[name] = results[idx]));
     }
 
-    return ids.map((id) => cache[id]);
+    return names.map((name) => cache[name]);
   }
 
   return {
-    load: async (id) => {
-      const results = await loadMany([id]);
-      return results[0];
-    },
+    load: async (name) => (await loadMany([name]))[0],
     loadMany,
   };
 }
-
-module.exports = { make };
 ```
 
-Cache needs a function to retrieve multiple data by id (or in general by a key). It will check the data that is cached and request only the ids that are not found.
+The cache needs a function to retrieve multiple items by name (or in general by a key). It will check the data that is cached and request only the names that are not found.
 
-Implements the same contract as datasource.
-
-### server.js
-
-Let's add this line to the server:
+It implements the contract our resolver expects, so the only change is in `index.js`. Import it:
 
 ```javascript
-const cache = require('./cache')
-And replace this line:
-
-const user = await resolver.getUserWithFriends(datasource, id, levels)
-with:
-
-const user = await resolver.getUserWithFriends(cache.make(datasource.loadMany), id, levels)
+import * as cache from "./cache.js";
 ```
 
-## Run
+and create the loaders with it (inside the handler, so each request gets an empty cache):
 
-Let's run again the server and test the previous request:
+```javascript
+const loaders = {
+  dependencies: cache.make(libraryService.getDependencies),
+  metadata: cache.make(libraryService.getMetadata),
+};
+```
+
+### Run
+
+Let's restart the server and repeat the request:
 
 ```text
-http://localhost:3000/user-with-friends/1?levels=3
+GET /dependencies?names=WebRender
+GET /metadata?names=WebRender
+GET /dependencies?names=HttpClient
+GET /metadata?names=HttpClient
+GET /dependencies?names=Utils
+GET /metadata?names=Utils
+GET /dependencies?names=Logger
+GET /metadata?names=Logger
+GET /dependencies?names=NetworkTools
+GET /metadata?names=NetworkTools
+GET /dependencies?names=Logger
+GET /metadata?names=Logger
+GET /dependencies?names=NetworkTools
+GET /metadata?names=NetworkTools
+GET /dependencies?names=CacheManager
+GET /metadata?names=CacheManager
+GET /dependencies?names=Logger
+GET /metadata?names=Logger
 ```
 
-```text
-GET /users?ids=1
-GET /users?ids=2,3
-GET /users?ids=4
-GET /users?ids=4
-GET /users?ids=5
-```
-
-We could reduce the number of requests from 9 to 5, which is pretty good. But, what a momentwhat happened here? Why are we requesting id=4 twice?
+We reduced the number of requests from 24 to 18, which is something. But, wait a moment, what happened here? Why are we still requesting `Logger` three times and `NetworkTools` twice?
 
 If we unnest the request flow based on how nodejs works (and how we implemented our resolver) this is what happened:
 
 ```text
-1 - Load user 1 => GET /users?ids=1
-2 - Load friends of 1: [2,3]=> GET /users?ids=2,3
-3.1. Load friends of 2: [1,3] => all cached
-4.1. Load friends of 1 : [2,3] => all cached
-4.2. Load friends of 3 : [1,2,4] => GET /users?ids=4
-3.2. Load friends of 3: [1,2,4] => GET /users?ids=4
-4.3. Load friends of 1: [2,3] => all cached
-4.4. Load friends of 2: [1,3] => all cached
-4.5. Load friends of 4: [3,5] => GET /users?ids=5
-On 3.1 we had all friends of user 2 cached. So the code was straight to 4.2, than ran in parallel with 3.2. Both were waiting for the same user (4) and therefore made the same requests twice.
+1. Load WebRender                                => requested
+2. Load its dependencies, all at the same time:
+   2.1 HttpClient                                => requested
+   2.2 Utils                                     => requested
+   2.3 Logger                                    => requested
+3. Responses arrive one by one. As soon as a library is ready we load its dependencies:
+   3.1 NetworkTools (dependency of HttpClient)   => requested
+   3.2 Logger       (dependency of HttpClient)   => requested, the response of 2.3 is not in the cache yet
+   3.3 NetworkTools (dependency of Utils)        => requested, 3.1 has not answered yet
+   3.4 CacheManager (dependency of Utils)        => requested
+   3.5 Logger       (dependency of Utils)        => requested, neither 2.3 nor 3.2 are in the cache yet
+4. Responses arrive. The remaining Logger nodes  => all cached
 ```
 
-So with our simple cache, we did not reduce the requests to the minimun we wanted.
+The cache only knows about a library once its response has arrived. Requests that start while the first one is still in flight do not find anything in the cache, so they go to the service again.
 
 For example, if we did:
 
 ```javascript
-const users = await Promise.all(load(1), load(1));
+const libs = await Promise.all([load("Logger"), load("Logger")]);
 ```
 
-There would be 2 requests before the cache has data for id=1.
+there would be 2 requests before the cache has data for `Logger`.
 
-Let's fix this and produce the ideal:
+So with our simple cache, we did not reduce the requests to the minimum we wanted. Let's fix this. And while we are at it: the services accept several names per request, so the ideal would be one request per service and level of the tree:
 
 ```text
-GET /users?ids=1
-GET /users?ids=2,3
-GET /users?ids=4
-GET /users?ids=5
+GET /dependencies?names=WebRender
+GET /metadata?names=WebRender
+GET /dependencies?names=HttpClient,Utils,Logger
+GET /metadata?names=HttpClient,Utils,Logger
+GET /dependencies?names=NetworkTools,CacheManager
+GET /metadata?names=NetworkTools,CacheManager
 ```
 
-## Dataloader
+## Step 3: Dataloader
 
-Using nodejs `process.nextTick(...)` we can postpone the execution of a given function to the end of the current event loop cycle. It is useful to run a given function after all variables are initialized for example.
+Using nodejs `process.nextTick(...)` we can postpone the execution of a function until the code that is currently running has finished. From the nodejs documentation:
 
-From nodejs documentation:
+> By using process.nextTick() we guarantee that apiCall() always runs its callback after the rest of the user's code and before the event loop is allowed to proceed.
 
-```text
-By using process.nextTick() we guarantee that apiCall() always runs its callback after the rest of the user's code and before the event loop is allowed to proceed.
-```
+Using it we can accumulate all the keys that are being requested during the same cycle (2.1, 2.2 and 2.3 in the example above) and request them together at the end. In the next cycle we would accumulate again the ones that were depending on the previous ones and so on.
 
-Using it we can accumulate all the keys that are being requested during the same cycle (3.2 and 4.2 in the example above) and request them at the end. In the next cycle we would accumulate again the ones that were depending in the previous ones and so on.
-
-This simple version of dataloader incorporates also code to accomplish the cache:
+This simple version of dataloader also incorporates the cache:
 
 ```javascript
-function make(loadManyFn) {
+// src/dataloader.js
+export function make(loadManyFn) {
   const cache = {};
   let pending = [];
   let scheduled = false;
+
   function scheduleSearch() {
-    if (pending.length > 0 && !scheduled) {
+    if (!scheduled) {
       scheduled = true;
-      Promise.resolve().then(() =>
-        process.nextTick(async () => {
-          await runSearch();
-          scheduled = false;
-        })
-      );
+      process.nextTick(runSearch);
     }
   }
 
   async function runSearch() {
-    const pendingCopy = pending.splice(0, pending.length);
+    const batch = pending;
     pending = [];
+    scheduled = false;
 
-    if (pendingCopy.length > 0) {
-      const results = await loadManyFn(pendingCopy.map((p) => p.id));
-      pendingCopy.forEach(({ resolve }, idx) => resolve(results[idx]));
-    }
+    const results = await loadManyFn(batch.map((p) => p.name));
+    batch.forEach(({ resolve }, idx) => resolve(results[idx]));
   }
 
-  async function loadMany(ids) {
-    const notCachedIds = ids.filter((id) => !cache[id]);
-
-    if (notCachedIds.length > 0) {
-      notCachedIds.map((id) => {
-        cache[id] = new Promise((resolve) => {
-          pending.push({ id, resolve });
+  function loadMany(names) {
+    for (const name of names) {
+      if (!cache[name]) {
+        cache[name] = new Promise((resolve) => {
+          pending.push({ name, resolve });
         });
-      });
-
-      scheduleSearch();
+        scheduleSearch();
+      }
     }
 
-    return Promise.all(ids.map((id) => cache[id]));
+    return Promise.all(names.map((name) => cache[name]));
   }
 
   return {
-    load: async (id) => {
-      const results = await loadMany([id]);
-      return results[0];
-    },
+    load: async (name) => (await loadMany([name]))[0],
     loadMany,
   };
 }
-
-module.exports = { make };
 ```
 
-Ignoring the part of the cache, the important bits are:
+The important bits are:
 
 ### Accumulating requests
 
 ```javascript
-notCachedIds.map((id) => {
-  cache[id] = new Promise((resolve) => {
-    pending.push({ id, resolve });
-  });
+cache[name] = new Promise((resolve) => {
+  pending.push({ name, resolve });
 });
 ```
 
-We will add to the list of pending ids the ones that are not cached. We will keep the id and the resolve method, so we can resolve them afterwards with the right value. We cache the promise itself in the hashmap. This would allow us to cache also rejected promises for example. So we do not request over and over the same rejection. It is not used in this implementation, though.
+We add the names that are not cached to the list of pending ones. We keep the name and the resolve function, so we can resolve them afterwards with the right value.
+
+We cache the promise itself, not the result. That is what solves the problem we had with the simple cache: a second `load("Logger")` finds the promise of the first one even if the response has not arrived yet. It would also allow us to cache rejected promises, so we do not request the same failure over and over. It is not used in this implementation, though.
 
 ### Scheduling the request
 
 ```javascript
 function scheduleSearch() {
-  if (pending.length > 0 && !scheduled) {
+  if (!scheduled) {
     scheduled = true;
-    Promise.resolve().then(() =>
-      process.nextTick(async () => {
-        await runSearch();
-        scheduled = false;
-      })
-    );
+    process.nextTick(runSearch);
   }
 }
 ```
 
-That is where the magic happens. This function is short but is the most important one: We schedule/delay the request to the end of all the promises declarations.
+That is where the magic happens. This function is short but it is the most important one: we delay the request until all the `load` calls of the current cycle have been made.
 
 ### Executing the search
 
 ```javascript
 async function runSearch() {
-  const pendingCopy = pending.splice(0, pending.length);
+  const batch = pending;
   pending = [];
+  scheduled = false;
 
-  if (pendingCopy.length > 0) {
-    const results = await loadManyFn(pendingCopy.map((p) => p.id));
-    pendingCopy.forEach(({ resolve }, idx) => resolve(results[idx]));
-  }
+  const results = await loadManyFn(batch.map((p) => p.name));
+  batch.forEach(({ resolve }, idx) => resolve(results[idx]));
 }
 ```
 
-Clone the ids (so they can be accumulated again after the search completes) and call the loadManyFn so we can resolve the promises we had pending. Remember the requirements of loadMany to return the data in the right order and all the elements ? This is where it is needed. We can reference the results by index and resolve the right pending promises.
+We take the pending names (so new ones can be accumulated while the request is in flight) and call `loadManyFn` so we can resolve the promises we had pending. Remember the requirement of returning the data in the right order and all the elements? This is where it is needed. We can reference the results by index and resolve the right pending promises.
 
 Let's run it!
 
-## Execution
+### Run
 
-Again the same request:
+Replace the cache with the dataloader in `index.js`:
 
-```text
-http://localhost:3000/user-with-friends/1?levels=3
+```javascript
+import * as dataloader from "./dataloader.js";
 ```
 
-That produces the following output:
-
-```text
-GET /users?ids=1
-GET /users?ids=2,3
-GET /users?ids=4
-GET /users?ids=5
+```javascript
+const loaders = {
+  dependencies: dataloader.make(libraryService.getDependencies),
+  metadata: dataloader.make(libraryService.getMetadata),
+};
 ```
 
-Exactly what we wanted.
+The same request produces the following output:
+
+```text
+GET /dependencies?names=WebRender
+GET /metadata?names=WebRender
+GET /dependencies?names=HttpClient,Utils,Logger
+GET /metadata?names=HttpClient,Utils,Logger
+GET /dependencies?names=NetworkTools,CacheManager
+GET /metadata?names=NetworkTools,CacheManager
+```
+
+From 24 requests to 6. Exactly what we wanted.
 
 ## Conclusion
 
-- Dataloader is a great package that should be in all developers toolbox. Specially the ones implementing Graphql or similar Apis.
+- Dataloader is a great package that should be in every developer's toolbox, especially the ones implementing Graphql or similar APIs.
 
-- The resolvers in this example could be optimized but sometimes our requests are on different files at different levels that depend on some conditions. With Dataloader we can keep our file structure and code readability without damaging our performance, both on response time to our client and on number of requests spawn within our mesh.
+- The resolver in this example could be optimized by hand, but sometimes our requests are in different files at different levels and depend on some conditions. With Dataloader we can keep our file structure and code readability without damaging our performance, both on response time to our client and on number of requests spawned within our mesh.
 
-Are you using Dataloader? Do you know any tool that accomplishes something similar? Do you now any other packages that in your opinion should be in all nodejs devs toolbox?
+- This post implements a toy version to understand the idea. For real projects use the [real one](https://github.com/graphql/dataloader): it handles errors, custom cache keys, batch sizes and more.

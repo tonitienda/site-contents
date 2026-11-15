@@ -1,11 +1,23 @@
 title: tonitienda
 
 metadata:
+  site-title: "tonitienda"
   ga-id: "G-FC5LG6LC5J"
+  site-description: "Notes on software engineering, side projects, running and kyudo."
 
 sections:
   running:
     pages:
+      - title: "Starting: Distance vs Time bound sessions"
+        published-at: 2026-02-10
+        description: "Why I switched from fixed-distance to fixed-time sessions while rebuilding the running habit."
+        markdown-path: site/running/starting-distance-vs-time-bound-sessions.md
+        tags: ["running", "training", "starting"]
+        metadata:
+          hero-image-url: "distance-vs-time-bound.jpg"
+          hero-image-author: "Aron Visuals"
+          hero-image-author-url: "https://unsplash.com/@aronvisuals"
+
       - title: Back to Running - Phase 0
         published-at: 2026-01-29
         description: "A log for my future self—something to reread if I stop running again and need a calm, realistic way back."
@@ -15,15 +27,7 @@ sections:
           hero-image-url: "running-phase-0.jpg"
           hero-image-author: "Derek Owens"
           hero-image-author-url: "https://unsplash.com/@derekowensheart"
-      - title: "Starting: Distance vs Time bound sessions"
-        published-at: 2026-02-10
-        description: "A log for my future self—something to reread if I stop running again and need a calm, realistic way back."
-        markdown-path: site/running/starting-distance-vs-time-bound-sessions.md
-        tags: ["running", "training", "starting"]
-        metadata:
-          hero-image-url: "distance-vs-time-bound.jpg"
-          hero-image-author: "Aron Visuals"
-          hero-image-author-url: "https://unsplash.com/@aronvisuals"
+
   kyudo:
     pages:
       - title: Kyudo notes
@@ -35,4 +39,3 @@ sections:
           hero-image-url: "running-phase-0.jpg"
           hero-image-author: "Derek Owens"
           hero-image-author-url: "https://unsplash.com/@derekowensheart"
-    

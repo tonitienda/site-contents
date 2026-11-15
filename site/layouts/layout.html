@@ -1,12 +1,21 @@
 {{ $gaID := index .Metadata "ga-id" }}
-
+{{ $site := or (index .Metadata "site-title") .Title }}
+{{ $description := index .Metadata "site-description" }}
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    {{ with $description }}<meta name="description" content="{{ . }}" />{{ end }}
+    <title>{{ if ne $site .Title }}{{ .Title }} · {{ end }}{{ $site }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
     <link href="/static/styles.css" rel="stylesheet" />
-    <title>{{ .Title }}</title>
     <script
       async
       src="https://www.googletagmanager.com/gtag/js?id={{ $gaID }}"
@@ -21,43 +30,45 @@
     </script>
   </head>
   <body>
-    <main>
-      <header>
-        <nav>
-          <!-- TODO - See why text wrapps up-->
-          <h2 style="width: 12rem; text-align: left">
-            <!-- We do not have a proper Home page yet, so we point to blog -->
-            <a color="inherit" href="/blog">{{.Title}}</a>
-          </h2>
-          <div class="navbar-links">
-            {{range $section := .Sections }}
-            <button
-              tabindex="0"
-              type="button"
-              {{
-              if
-              eq
-              $section
-              $.Section
-              }}class="active"
-              {{
-              end
-              }}
-            >
-              <a href="/{{$section}}" color="inherit">{{$section}}</a>
-            </button>
-            {{ end}}
-          </div>
+    <!-- Kasumi-mato: the kyudo target, drawn to its real ring proportions -->
+    <svg width="0" height="0" class="defs" aria-hidden="true">
+      <symbol id="mato" viewBox="-18 -18 36 36">
+        <circle r="18" class="mato-ink" />
+        <circle r="14.7" class="mato-paper" />
+        <circle r="11.7" class="mato-ink" />
+        <circle r="10.2" class="mato-paper" />
+        <circle r="7.2" class="mato-ink" />
+        <circle r="3.6" class="mato-paper" />
+      </symbol>
+    </svg>
+
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">
+          <svg class="brand-mark" aria-hidden="true"><use href="#mato" /></svg>
+          {{ $site }}
+        </a>
+        <nav class="site-nav" aria-label="Sections">
+          {{ range $section := .Sections }}
+          <a href="/{{ $section }}" data-section="{{ $section }}"{{ if eq $section $.Section }} class="active" aria-current="page"{{ end }}>{{ $section }}</a>
+          {{ end }}
         </nav>
-      </header>
+      </div>
+    </header>
 
-      <div class="container mx-auto px-4 pt-8">{{ .HTML }}</div>
-
-      <footer>
-        <div>
-          <p>&copy; 2025 {{.Title}}. All rights reserved.</p>
-        </div>
-      </footer>
+    <main class="wrap">
+      {{ if not .Section }}
+      <section class="intro">
+        <h1>{{ or $description $site }}</h1>
+      </section>
+      {{ end }}
+      {{ .HTML }}
     </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>&copy; 2026 {{ $site }}. All rights reserved.</p>
+      </div>
+    </footer>
   </body>
 </html>

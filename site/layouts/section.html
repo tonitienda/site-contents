@@ -1,43 +1,43 @@
-<div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-  {{ range $i, $page := .Pages }} {{ $isMain := eq $i 0 }}
-  {{ $laastEditedAt := index $page.Metadata "last-edited-at"}}
-  <div
-    class="{{ if $isMain }}md:col-span-2 {{ end }} bg-white rounded-lg shadow overflow-hidden hover:scale-105 transition"
-  >
-    <img
-    src="https://res.cloudinary.com/ddkok43g3/image/upload/w_600,f_auto,q_auto/{{index
-    $page.Metadata "hero-image-url"}}" alt="{{ $page.Title }}" class="w-full
-    h-48 object-cover">
-    <!-- Author Credit -->
-    <small class="text-gray-500 text-xs pl-2 inline-block">
-      Photo by
-      <a
-        href="{{ index $page.Metadata "hero-image-author-url" }}"
-        class="underline hover:text-[rgb(0,119,151)]"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        "{{ index $page.Metadata "hero-image-author" }}"
-      </a>
-    </small>
-    <div class="p-4">
-      <h2 class="text-xl font-semibold mb-2">
-        <a href="/{{$.Section}}/{{$page.OutFileName}}">{{$page.Title }}</a>
-      </h2>
-      <p
-        class="text-gray-600 mb-2 {{ if $isMain }}text-base{{ else }}text-sm{{ end }}"
-      >
-        {{ $page.Description }}
-      </p>
-      <div class="text-sm text-gray-400 mb-1">{{ $page.PublishedAt }} {{ if $laastEditedAt }} Edit: {{ $laastEditedAt }} {{ end }}</div>
-      <div class="flex flex-wrap gap-1">
-        {{ range $tag := $page.Tags }}
-        <span class="tag text-xs font-medium px-2 py-1 rounded"
-          ><a href="/{{$.Section}}/tags/{{ $tag }}.html">{{ $tag }}</a></span
-        >
+<h1 class="section-title">{{ .Section }}</h1>
+
+<ol class="entries">
+  {{ range $i, $page := .Pages }}
+  {{ $isLead := eq $i 0 }}
+  {{ $lastEditedAt := index $page.Metadata "last-edited-at" }}
+  {{/* Optional per-page metadata: "external-url" links out (a YouTube channel,
+       a repo) instead of to the generated page; "image-url" is a full image
+       URL (a video thumbnail) used instead of the Cloudinary hero. */}}
+  {{ $external := index $page.Metadata "external-url" }}
+  {{ $href := or $external (printf "/%s/%s" $.Section $page.OutFileName) }}
+  {{ $image := index $page.Metadata "image-url" }}
+  {{ $hero := index $page.Metadata "hero-image-url" }}
+  <li class="entry{{ if $isLead }} entry-lead{{ end }}" data-hero="{{ $hero }}" data-image="{{ $image }}">
+    <a class="entry-photo" href="{{ $href }}" tabindex="-1" aria-hidden="true">
+      <img
+        {{ if $image }}
+        src="{{ $image }}"
+        {{ else }}
+        src="https://res.cloudinary.com/ddkok43g3/image/upload/{{ if $isLead }}w_1600,ar_5:2{{ else }}w_480,ar_4:3{{ end }},c_fill,g_auto,q_auto,f_auto/{{ $hero }}"
         {{ end }}
-      </div>
+        alt=""
+        {{ if not $isLead }}loading="lazy"{{ end }}
+      />
+    </a>
+    <div class="entry-body">
+      <p class="entry-date">
+        <time datetime="{{ $page.PublishedAt }}">{{ $page.PublishedAt }}</time>
+        {{ if $lastEditedAt }}<span>edited {{ $lastEditedAt }}</span>{{ end }}
+      </p>
+      <h2 class="entry-title">
+        <a href="{{ $href }}"{{ if $external }} rel="noopener noreferrer"{{ end }}>{{ $page.Title }}</a>
+      </h2>
+      <p class="entry-description">{{ $page.Description }}</p>
+      <p class="tags">
+        {{ range $tag := $page.Tags }}
+        <a href="/{{ $.Section }}/tags/{{ $tag }}.html">{{ $tag }}</a>
+        {{ end }}
+      </p>
     </div>
-  </div>
+  </li>
   {{ end }}
-</div>
+</ol>
