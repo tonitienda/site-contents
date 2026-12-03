@@ -8,6 +8,12 @@ metadata:
 sections:
   running:
     pages:
+      - title: "Road to Half Marathon 2028"
+        published-at: 2026-12-03
+        description: "A living training dashboard: plans, progress and lessons from preparing for a half marathon."
+        markdown-path: site/running/half-marathon-2028.html
+        tags: ["running", "training"]
+
       - title: "Starting: Distance vs Time bound sessions"
         published-at: 2026-02-10
         description: "Why I switched from fixed-distance to fixed-time sessions while rebuilding the running habit."
