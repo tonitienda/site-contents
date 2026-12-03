@@ -13,6 +13,9 @@ sections:
         description: "A living training dashboard: plans, progress and lessons from preparing for a half marathon."
         markdown-path: site/running/half-marathon-2028.html
         tags: ["running", "training"]
+        metadata:
+          image-url: "/static/running/half-marathon-hero.webp"
+          hero-image-credit: "AI-generated image created with ChatGPT"
 
       - title: "Starting: Distance vs Time bound sessions"
         published-at: 2026-02-10
