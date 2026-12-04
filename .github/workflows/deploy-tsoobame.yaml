@@ -2,7 +2,7 @@ name: deploy tsoobame
 on:
   workflow_dispatch:
   push:
-    branch:
+    branches:
       - main
 
 jobs:
