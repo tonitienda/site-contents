@@ -23,6 +23,7 @@
             date: entry.querySelector("time")?.textContent.trim() ?? "",
             title: entry.querySelector(".entry-title a")?.textContent.trim() ?? "",
             href: entry.querySelector(".entry-title a")?.getAttribute("href") ?? "",
+            projectLinks: entry.querySelector(".project-links"),
             image:
               entry.dataset.image ||
               (entry.dataset.hero
@@ -73,6 +74,9 @@
 
       link.append(photo, date, title)
       item.append(link)
+      // Project links are rendered once, by the section template. Keep them
+      // as siblings of the primary card link (never nest anchors).
+      if (entry.projectLinks) item.append(document.importNode(entry.projectLinks, true))
       return item
     }
 

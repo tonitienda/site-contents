@@ -105,8 +105,8 @@ sections:
 
   projects:
     pages:
-      # external-url: the index links straight to the channel.
-      # image-url: thumbnail of a recent video, used instead of a Cloudinary hero.
+      # Optional project-* URLs render independent destination links on cards.
+      # external-url still controls the primary title/image link.
       - title: The Agent Terrarium
         description: "A YouTube channel where AI agents get a world, a goal, and the freedom to figure things out, starting in Minecraft"
         markdown-path: site/projects/agent-terrarium.md
@@ -114,6 +114,7 @@ sections:
         tags: ["youtube", "ai", "agents"]
         metadata:
           external-url: "https://www.youtube.com/@AgentTerrarium"
+          project-youtube-url: "https://www.youtube.com/@AgentTerrarium"
           image-url: "https://i.ytimg.com/vi/3Hl9eYi4in0/maxresdefault.jpg"
 
       - title: Synesthetic Code Craft
@@ -123,6 +124,7 @@ sections:
         tags: ["youtube", "animation", "systems"]
         metadata:
           external-url: "https://www.youtube.com/@SynestheticCodeCraft"
+          project-youtube-url: "https://www.youtube.com/@SynestheticCodeCraft"
           image-url: "https://i.ytimg.com/vi/Cw6p-oiM4Tw/maxresdefault.jpg"
 
       - title: Agent Smith
@@ -132,6 +134,7 @@ sections:
         tags: ["golang", "ai", "agents", "oss"]
         metadata:
           external-url: "https://github.com/tonitienda/agent-smith"
+          project-repo-url: "https://github.com/tonitienda/agent-smith"
           image-url: "/static/projects/agent-smith-hero.webp"
           hero-image-credit: "AI-generated image created with ChatGPT"
 
@@ -142,6 +145,7 @@ sections:
         tags: ["golang", "ai", "language", "oss"]
         metadata:
           external-url: "https://github.com/tonitienda/kiro-lang"
+          project-research-url: "https://github.com/tonitienda/kiro-lang"
           image-url: "/static/projects/kiro-hero.webp"
           hero-image-credit: "AI-generated image created with ChatGPT"
 
@@ -152,6 +156,7 @@ sections:
         tags: ["golang", "diagrams", "oss"]
         metadata:
           external-url: "https://github.com/saasuke-labs/nagare"
+          project-repo-url: "https://github.com/saasuke-labs/nagare"
           image-url: "/static/projects/nagare-hero.webp"
           hero-image-credit: "AI-generated image created with ChatGPT"
 
@@ -162,6 +167,8 @@ sections:
         tags: ["golang", "oss", "cli"]
         metadata:
           hero-image-url: "gengo.jpg"
+          project-repo-url: "https://github.com/saasuke-labs/gengo"
+          project-docs-url: "https://saasuke-labs.com/gengo/"
           hero-image-author: "Bank Phrom"
           hero-image-author-url: "https://unsplash.com/@bank_phrom?utm_content=creditCopyText&utm_medium=referral&utm_source=unsplash"
 
@@ -172,5 +179,6 @@ sections:
         tags: ["ideas", "saas", "ai"]
         metadata:
           hero-image-url: nasa-Q1p7bh3SHj8-unsplash_jszggn.jpg
+          project-service-url: "https://aidiahub.com"
           hero-image-author: "NASA"
           hero-image-author-url: "https://unsplash.com/@nasa?utm_content=creditCopyText&utm_medium=referral&utm_source=unsplash"
