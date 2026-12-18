@@ -125,7 +125,6 @@ sections:
           external-url: "https://www.youtube.com/@SynestheticCodeCraft"
           image-url: "https://i.ytimg.com/vi/Cw6p-oiM4Tw/maxresdefault.jpg"
 
-      # No image: the index shows the title as a typographic tile instead.
       - title: Agent Smith
         description: "A provider-agnostic coding agent in Go that makes context observable, editable, and portable"
         markdown-path: site/projects/agent-smith.md
@@ -133,6 +132,8 @@ sections:
         tags: ["golang", "ai", "agents", "oss"]
         metadata:
           external-url: "https://github.com/tonitienda/agent-smith"
+          image-url: "/static/projects/agent-smith-hero.webp"
+          hero-image-credit: "AI-generated image created with ChatGPT"
 
       - title: Kiro
         description: "An experimental Go-backed language for code that LLMs generate, review, and maintain"
@@ -141,6 +142,8 @@ sections:
         tags: ["golang", "ai", "language", "oss"]
         metadata:
           external-url: "https://github.com/tonitienda/kiro-lang"
+          image-url: "/static/projects/kiro-hero.webp"
+          hero-image-credit: "AI-generated image created with ChatGPT"
 
       - title: Nagare
         description: "A small text language for architecture diagrams and charts, and the Go engine that renders it to SVG"
@@ -149,6 +152,8 @@ sections:
         tags: ["golang", "diagrams", "oss"]
         metadata:
           external-url: "https://github.com/saasuke-labs/nagare"
+          image-url: "/static/projects/nagare-hero.webp"
+          hero-image-credit: "AI-generated image created with ChatGPT"
 
       - title: Gengo
         description: "Gengo, the static site generator that builds this site, and why I started it"
