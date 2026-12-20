@@ -1,11 +1,28 @@
 # Kyudo notes 2026
 
+## 2026-12-20
+
+We had a special practice with guests from another `dojo`.
+I am still working on my `kai` and I received 2 corrections:
+
+1) Keep the arm a bit bent in `daisan` and, when resuming hikiwake, straight the arm first.
+
+Doing that engages the triceps and the extensors. I think that, even if the arm is straight in `daisan` already, that image can help me engage the right muscles and be more stable. It reminds me of some of the comments from my `senseis` to engage those muscles.
+
+2) Gain control of my own body. Start by imitating others
+
+Basically follow the movements of a member with a long `kai` and hold at least as long as them.
+Hold `kai` with everything you've got. Forget about correctness in that moment and just hold it.
+
+
+I could do some shots with a respectable `kai`. I need to train and practice more often to solidify my learnings.
+
 ## 2026-06-27
 
 Holding `kai` for a bit longer in front of the `mato`.
 
 `Tenouchi` push with my whole hand. Specially with the base of the palm and not just the base of the thumb.
-Move slower and control the breath better. I felt I needed more air when I was arribing to `kai`>
+Move slower and control the breath better. I felt I needed more air when I was arriving to `kai`>
 
 Think of the wings of birds and put more effort to keep the back flat. Also think of lowering my chest, keep my robs/diaphragm from flaring. Shoulder blades come out if I do not pay a lot of attention. 
 
