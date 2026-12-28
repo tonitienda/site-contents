@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "issued": "2026-12-02",
-  "updated": "2026-12-20",
+  "updated": "2026-12-28",
   "goal": "Early 2028",
   "weeks": [
     {
@@ -258,29 +258,28 @@
       "cooldownSeconds": 652,
       "totalSeconds": 2597,
       "totalDistanceKm": 4.86102
+    },
+    {
+      "date": "2026-12-28",
+      "week": 5,
+      "type": "run",
+      "runningSeconds": 1216,
+      "distanceKm": 2.68741,
+      "pace": "7:33/km",
+      "warmupSeconds": 602,
+      "cooldownSeconds": 668,
+      "totalSeconds": 2486,
+      "totalDistanceKm": 4.72873
     }
   ],
   "next": {
-    "date": "2026-12-22",
-    "week": 4,
-    "session": 1,
-    "segments": [
-      {
-        "type": "Walk",
-        "minutes": 10
-      },
-      {
-        "type": "Continuous jog",
-        "minutes": 15
-      },
-      {
-        "type": "Walk",
-        "minutes": 10
-      }
-    ],
-    "effort": "3–4/10; consolidation week; prefer baseline, 18 min ceiling only if especially well recovered; postpone or skip if needed",
+    "date": "2026-12-30",
+    "week": 5,
+    "session": 2,
+    "segments": [],
+    "effort": "Recovery and reassessment only; no running session scheduled. Resume when appropriate; do not make up missed volume.",
     "pace": "None",
-    "terrain": "Gentle grades; slow down uphill"
+    "terrain": "Not applicable"
   },
   "roadmap": [
     [
@@ -372,5 +371,5 @@
     3
   ],
   "revisedForecasts": [],
-  "updatedAt": "2026-12-20T20:38:16.995Z"
+  "updatedAt": "2026-12-28T20:05:55.961Z"
 }
